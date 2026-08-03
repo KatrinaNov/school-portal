@@ -110,6 +110,7 @@ export function MultiplicationTrainerPage() {
   const [lastPauseReason, setLastPauseReason] = useState<Feedback | null>(null);
   const [countdownValue, setCountdownValue] = useState(3);
   const [progress, setProgress] = useState<ProgressSnapshot>(() => getProgressSnapshot());
+  const playRef = useRef<HTMLElement | null>(null);
 
   const answeringLock = useRef(false);
   const sessionEndAt = useRef(0);
@@ -290,6 +291,10 @@ export function MultiplicationTrainerPage() {
   useEffect(() => {
     if (phase !== "countdown") return;
 
+    const frame = window.requestAnimationFrame(() => {
+      playRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
     setCountdownValue(3);
     const timers = [2, 1].map((value, index) =>
       window.setTimeout(() => setCountdownValue(value), (index + 1) * 1000)
@@ -299,6 +304,7 @@ export function MultiplicationTrainerPage() {
     }, 3000);
 
     return () => {
+      window.cancelAnimationFrame(frame);
       timers.forEach((id) => window.clearTimeout(id));
       window.clearTimeout(startTimer);
     };
@@ -398,39 +404,6 @@ export function MultiplicationTrainerPage() {
       <p className="trainer-hint">
         Цифры на клавиатуре — ответ. Пробел — посмотреть ответ.
       </p>
-
-      {(phase === "countdown" || phase === "running" || phase === "paused") && (
-        <div className="trainer-timers" aria-hidden={phase === "countdown"}>
-          <div className="trainer-timer trainer-timer--question">
-            <div className="trainer-timer-label">
-              На вопрос
-              <span>
-                {settings.questionTimeMs == null
-                  ? "∞"
-                  : formatMs(questionLeftMs ?? settings.questionTimeMs)}
-              </span>
-            </div>
-            <div className="trainer-timer-track">
-              <div
-                className="trainer-timer-fill trainer-timer-fill--question"
-                style={{ transform: `scaleX(${questionProgress})` }}
-              />
-            </div>
-          </div>
-          <div className="trainer-timer trainer-timer--session">
-            <div className="trainer-timer-label">
-              Тренировка
-              <span>{formatMs(sessionLeftMs)}</span>
-            </div>
-            <div className="trainer-timer-track">
-              <div
-                className="trainer-timer-fill trainer-timer-fill--session"
-                style={{ transform: `scaleX(${sessionProgress})` }}
-              />
-            </div>
-          </div>
-        </div>
-      )}
 
       <div className="trainer-stats" aria-label="Статистика тренировки">
         <div className="trainer-stat">
@@ -565,11 +538,43 @@ export function MultiplicationTrainerPage() {
 
       {(phase === "countdown" || phase === "running" || phase === "paused") && (
         <section
+          ref={playRef}
           className={
             phase === "countdown" ? "trainer-play trainer-play--countdown" : "trainer-play"
           }
           aria-live="polite"
         >
+          <div className="trainer-timers" aria-hidden={phase === "countdown"}>
+            <div className="trainer-timer trainer-timer--question">
+              <div className="trainer-timer-label">
+                На вопрос
+                <span>
+                  {settings.questionTimeMs == null
+                    ? "∞"
+                    : formatMs(questionLeftMs ?? settings.questionTimeMs)}
+                </span>
+              </div>
+              <div className="trainer-timer-track">
+                <div
+                  className="trainer-timer-fill trainer-timer-fill--question"
+                  style={{ transform: `scaleX(${questionProgress})` }}
+                />
+              </div>
+            </div>
+            <div className="trainer-timer trainer-timer--session">
+              <div className="trainer-timer-label">
+                Тренировка
+                <span>{formatMs(sessionLeftMs)}</span>
+              </div>
+              <div className="trainer-timer-track">
+                <div
+                  className="trainer-timer-fill trainer-timer-fill--session"
+                  style={{ transform: `scaleX(${sessionProgress})` }}
+                />
+              </div>
+            </div>
+          </div>
+
           <div className="trainer-problem">
             <span>
               {problem.a} × {problem.b} =

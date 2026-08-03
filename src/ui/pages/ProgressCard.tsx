@@ -37,7 +37,15 @@ function LevelRing({ level, progress }: { level: number; progress: number }) {
   );
 }
 
+function formatXp(n: number): string {
+  return n.toLocaleString("ru-RU");
+}
+
 export function ProgressCard({ progress }: { progress: ProgressSnapshot }) {
+  const goalLabel = progress.isMaxRank
+    ? "Максимальная лига достигнута!"
+    : `${progress.rank.title} становится сильнее, когда вы учитесь. До «${progress.nextRank?.title}» осталось ещё ${formatXp(progress.xpToNext)} опыта.`;
+
   return (
     <section className="progress-card" aria-label="Прогресс">
       <h2 className="progress-card-title">Прогресс</h2>
@@ -46,17 +54,16 @@ export function ProgressCard({ progress }: { progress: ProgressSnapshot }) {
         <LevelRing level={progress.level} progress={progress.progress} />
         <div className="progress-card-meta">
           <div className="progress-card-xp">
-            {progress.xpIntoLevel} / {progress.xpForNext}
+            {progress.isMaxRank
+              ? formatXp(progress.totalXp)
+              : `${formatXp(progress.xpIntoLevel)} / ${formatXp(progress.xpForNext)}`}
           </div>
           <div className="progress-card-rank">
             Лига: <strong>{progress.rank.name}</strong>
           </div>
         </div>
       </div>
-      <p className="progress-card-text">
-        {progress.rank.title} становится сильнее, когда вы учитесь. Заработайте ещё{" "}
-        <strong>{progress.xpToNext}</strong> очков опыта, чтобы перейти на следующий уровень.
-      </p>
+      <p className="progress-card-text">{goalLabel}</p>
     </section>
   );
 }

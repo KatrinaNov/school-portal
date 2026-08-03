@@ -1054,7 +1054,11 @@ select:focus:not(:focus-visible) {
 .trainer-timers {
     display: grid;
     gap: 8px;
-    margin-bottom: 12px;
+    margin: 0 0 14px;
+}
+.trainer-play .trainer-timers {
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 179, 71, 0.35);
 }
 .trainer-timer {
     display: grid;
@@ -1239,6 +1243,7 @@ select:focus:not(:focus-visible) {
 
 .trainer-play {
     position: relative;
+    scroll-margin-top: 16px;
 }
 .trainer-play--countdown .trainer-pad,
 .trainer-play--countdown .trainer-end-btn {
