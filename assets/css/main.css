@@ -1019,6 +1019,12 @@ select:focus:not(:focus-visible) {
     opacity: 0.85;
     line-height: 1.4;
 }
+.trainer-entry {
+    margin-top: 4px;
+}
+.trainer-entry > h2 {
+    margin-bottom: 4px;
+}
 .trainer-entry-card {
     display: block;
     margin-top: 10px;
@@ -1049,6 +1055,10 @@ select:focus:not(:focus-visible) {
     display: grid;
     gap: 8px;
     margin-bottom: 12px;
+}
+.trainer-timer {
+    display: grid;
+    gap: 0;
 }
 .trainer-timer-label {
     display: flex;
