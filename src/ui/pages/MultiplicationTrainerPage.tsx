@@ -423,6 +423,10 @@ export function MultiplicationTrainerPage() {
           <strong>{record}</strong>
         </div>
       </div>
+      <p className="trainer-score-hint">
+        Очки: <strong>10 × множитель</strong> за верный ответ. Серия верных поднимает множитель до{" "}
+        <strong>X10</strong>. Ошибка сбрасывает на <strong>X1</strong>. Эти же очки идут в опыт меча.
+      </p>
 
       <ProgressCard progress={progress} />
 
