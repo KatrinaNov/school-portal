@@ -7,7 +7,6 @@
         if (!app) return;
 
         var user = typeof window !== "undefined" ? window.__authUser : null;
-        var isAdmin = typeof window !== "undefined" && window.__isAdmin === true;
         if (!user) {
             app.innerHTML = "<div class=\"container\"><h1>Профиль</h1><p>Вы сейчас в гостевом режиме. Войдите, чтобы сохранялась статистика.</p><button type=\"button\" class=\"secondary\" id=\"btnGoHome\">На главную</button></div>";
             var b = document.getElementById("btnGoHome");
@@ -28,30 +27,6 @@
 
         window.FirestoreStats.listQuizAttempts(user.uid, 50).then(function (items) {
             var html = "<div class=\"container\"><h1>Мой профиль</h1><p><strong>" + (typeof escapeHtml === "function" ? escapeHtml(user.displayName || user.email || user.uid) : (user.displayName || user.email || user.uid)) + "</strong></p>";
-
-            if (isAdmin) {
-                html += "<h2>Администратор</h2>";
-                html += "<div class=\"stats-list\">";
-                html += "<div class=\"card stats-card\"><div><strong>Редактирование материала</strong></div><div>Открыть админ-панель и редактировать классы, предметы, параграфы и тесты.</div><div class=\"u-mt-10\"><a class=\"admin-link\" href=\"admin.html#panel=classes\">Перейти в админку</a></div></div>";
-                html += "<div class=\"card stats-card\"><div><strong>Статистика пользователей</strong></div><div>Список студентов и их результаты.</div><div class=\"u-mt-10\"><a class=\"admin-link\" href=\"admin.html#panel=students\">Открыть статистику</a></div></div>";
-                html += "</div>";
-
-                // Quick overview of current content from CONFIG (always available).
-                try {
-                    var c = typeof CONFIG !== "undefined" && CONFIG && CONFIG.classes ? CONFIG.classes : null;
-                    if (c) {
-                        html += "<h2>Текущие данные</h2>";
-                        html += "<ul>";
-                        Object.keys(c).forEach(function (classId) {
-                            var cls = c[classId];
-                            var subj = cls && cls.subjects ? cls.subjects : {};
-                            var subjCount = Object.keys(subj).length;
-                            html += "<li><strong>" + (typeof escapeHtml === "function" ? escapeHtml(String(cls.name || classId)) : String(cls.name || classId)) + "</strong> — предметов: " + subjCount + "</li>";
-                        });
-                        html += "</ul>";
-                    }
-                } catch (e) { }
-            }
 
             html += "<h2>Статистика</h2>";
             if (!items || items.length === 0) {

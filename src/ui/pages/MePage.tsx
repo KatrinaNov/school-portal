@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { listQuizAttempts } from "../../services/firestoreStats";
 
 type Attempt = {
@@ -27,7 +27,6 @@ function formatFinishedAt(v: any): string {
 export function MePage() {
   const nav = useNavigate();
   const user = (window as any).__authUser as any;
-  const isAdmin = (window as any).__isAdmin === true;
 
   const uid = user?.uid ? String(user.uid) : "";
   const label = useMemo(() => {
@@ -88,36 +87,6 @@ export function MePage() {
       <p>
         <strong>{label}</strong>
       </p>
-
-      {isAdmin ? (
-        <>
-          <h2>Администратор</h2>
-          <div className="stats-list">
-            <div className="card stats-card">
-              <div>
-                <strong>Редактирование материала</strong>
-              </div>
-              <div>Открыть админ-панель и редактировать контент.</div>
-              <div className="u-mt-10">
-                <Link className="admin-link" to="/admin">
-                  Перейти в админку
-                </Link>
-              </div>
-            </div>
-            <div className="card stats-card">
-              <div>
-                <strong>Статистика пользователей</strong>
-              </div>
-              <div>Список студентов и их результаты.</div>
-              <div className="u-mt-10">
-                <Link className="admin-link" to="/admin?tab=stats">
-                  Открыть статистику
-                </Link>
-              </div>
-            </div>
-          </div>
-        </>
-      ) : null}
 
       <h2>Статистика</h2>
 

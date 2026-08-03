@@ -6,6 +6,7 @@ import { SubjectPage } from "./pages/SubjectPage";
 import { QuizPage } from "./pages/QuizPage";
 import { ParagraphPage } from "./pages/ParagraphPage";
 import { MePage } from "./pages/MePage";
+import { MultiplicationTrainerPage } from "./pages/MultiplicationTrainerPage";
 
 export function App() {
   return (
@@ -16,9 +17,12 @@ export function App() {
       <Route path="/class/:classId/:subjectId" element={<SubjectPage />} />
       <Route path="/class/:classId/:subjectId/paragraph/:paragraphId" element={<ParagraphPage />} />
       <Route path="/class/:classId/:subjectId/quiz/:quizId" element={<QuizPage />} />
+      <Route
+        path="/class/:classId/:subjectId/trainer/multiplication"
+        element={<MultiplicationTrainerPage />}
+      />
       <Route path="/admin" element={<AdminPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
-

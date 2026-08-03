@@ -44,6 +44,20 @@ export function SubjectPage() {
 
       {state.status === "ready" && (
         <div className="u-mt-12">
+          {classId === "2" && subjectId === "math" ? (
+            <section className="trainer-entry u-mb-18">
+              <h2 className="u-m-0">Тренажёры</h2>
+              <p className="trainer-hint">Быстрая тренировка без тестов — на время, как в устном счёте.</p>
+              <Link
+                className="card trainer-entry-card"
+                to={`/class/${encodeURIComponent(classId)}/${encodeURIComponent(subjectId)}/trainer/multiplication`}
+              >
+                <strong>Таблица умножения</strong>
+                <div className="u-mt-6 u-opacity-90">Примеры 1×1 … 10×10, таймер, ошибки и рекорд</div>
+              </Link>
+            </section>
+          ) : null}
+
           {subject.showOnlyQuizzes !== true && (
             <>
               <h2>Темы</h2>

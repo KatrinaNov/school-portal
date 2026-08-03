@@ -1,0 +1,216 @@
+export type StopMode = "never" | "on_error" | "always";
+
+export type TrainerSettings = {
+  showKeyboard: boolean;
+  stopMode: StopMode;
+  /** Session length in ms */
+  durationMs: number;
+  /** Per-question limit in ms; null = infinite */
+  questionTimeMs: number | null;
+  /** Empty = full table 1..10. Otherwise problem must include at least one of these factors. */
+  factors: number[];
+};
+
+export type MultiplicationProblem = {
+  a: number;
+  b: number;
+};
+
+export type TrainerError = {
+  a: number;
+  b: number;
+  given: string;
+  correct: number;
+};
+
+export type AnswerOutcome = {
+  correct: boolean;
+  problem: MultiplicationProblem;
+  given: string;
+  correctAnswer: number;
+  pointsEarned: number;
+  multiplier: number;
+  revealed: boolean;
+  timedOut: boolean;
+};
+
+export const DURATION_OPTIONS_MS = [
+  { label: "10 секунд", ms: 10_000 },
+  { label: "30 секунд", ms: 30_000 },
+  { label: "1 минута", ms: 60_000 },
+  { label: "3 минуты", ms: 180_000 },
+  { label: "5 минут", ms: 300_000 },
+  { label: "10 минут", ms: 600_000 },
+  { label: "15 минут", ms: 900_000 },
+] as const;
+
+export const QUESTION_TIME_OPTIONS_MS = [
+  { label: "1 секунда", ms: 1_000 },
+  { label: "2 секунды", ms: 2_000 },
+  { label: "3 секунды", ms: 3_000 },
+  { label: "4 секунды", ms: 4_000 },
+  { label: "8 секунд", ms: 8_000 },
+  { label: "15 секунд", ms: 15_000 },
+  { label: "30 секунд", ms: 30_000 },
+  { label: "1 минута", ms: 60_000 },
+  { label: "Бесконечно", ms: null },
+] as const;
+
+export const FACTOR_OPTIONS = [2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+
+export const DEFAULT_TRAINER_SETTINGS: TrainerSettings = {
+  showKeyboard: true,
+  stopMode: "never",
+  durationMs: 60_000,
+  questionTimeMs: 8_000,
+  factors: [],
+};
+
+export const RECORD_STORAGE_KEY = "trainer:multiplication:record";
+
+const MIN = 1;
+const MAX = 10;
+const MAX_MULTIPLIER = 10;
+const POINTS_PER_CORRECT = 10;
+const ERROR_REPLAY_CHANCE = 0.4;
+
+export function problemKey(p: MultiplicationProblem): string {
+  return `${p.a}x${p.b}`;
+}
+
+export function correctAnswer(p: MultiplicationProblem): number {
+  return p.a * p.b;
+}
+
+export function expectedDigitCount(answer: number): number {
+  return String(answer).length;
+}
+
+export function problemMatchesFactors(
+  problem: MultiplicationProblem,
+  factors: number[]
+): boolean {
+  if (!factors.length) return true;
+  return factors.includes(problem.a) || factors.includes(problem.b);
+}
+
+function buildProblemPool(factors: number[]): MultiplicationProblem[] {
+  const pool: MultiplicationProblem[] = [];
+  for (let a = MIN; a <= MAX; a++) {
+    for (let b = MIN; b <= MAX; b++) {
+      const problem = { a, b };
+      if (problemMatchesFactors(problem, factors)) {
+        pool.push(problem);
+      }
+    }
+  }
+  return pool;
+}
+
+export function createRandomProblem(
+  exclude?: MultiplicationProblem | null,
+  factors: number[] = []
+): MultiplicationProblem {
+  const pool = buildProblemPool(factors);
+  if (pool.length === 0) {
+    return { a: MIN, b: MIN };
+  }
+
+  const candidates =
+    exclude == null
+      ? pool
+      : pool.filter((p) => p.a !== exclude.a || p.b !== exclude.b);
+  const source = candidates.length > 0 ? candidates : pool;
+  return source[Math.floor(Math.random() * source.length)];
+}
+
+export function nextProblem(
+  errors: MultiplicationProblem[],
+  previous: MultiplicationProblem | null,
+  factors: number[] = []
+): MultiplicationProblem {
+  const matchingErrors = errors.filter((e) => problemMatchesFactors(e, factors));
+  if (matchingErrors.length > 0 && Math.random() < ERROR_REPLAY_CHANCE) {
+    const pick = matchingErrors[Math.floor(Math.random() * matchingErrors.length)];
+    if (!previous || pick.a !== previous.a || pick.b !== previous.b) {
+      return { a: pick.a, b: pick.b };
+    }
+  }
+  return createRandomProblem(previous, factors);
+}
+
+export function shouldAutoCheck(input: string, answer: number): boolean {
+  if (!input) return false;
+  if (Number(input) === answer) return true;
+  return input.length >= expectedDigitCount(answer);
+}
+
+export function applyCorrect(
+  score: number,
+  multiplier: number
+): { score: number; multiplier: number; pointsEarned: number } {
+  const pointsEarned = POINTS_PER_CORRECT * multiplier;
+  return {
+    score: score + pointsEarned,
+    multiplier: Math.min(MAX_MULTIPLIER, multiplier + 1),
+    pointsEarned,
+  };
+}
+
+export function applyWrong(multiplier: number): { multiplier: number; pointsEarned: number } {
+  return { multiplier: 1, pointsEarned: 0 };
+}
+
+/** Session review list: keep mistakes visible even after a later correct retry. */
+export function upsertError(
+  list: TrainerError[],
+  problem: MultiplicationProblem,
+  given: string
+): TrainerError[] {
+  const correct = correctAnswer(problem);
+  const without = list.filter((e) => !(e.a === problem.a && e.b === problem.b));
+  return [...without, { a: problem.a, b: problem.b, given, correct }];
+}
+
+/** Active replay queue: drop a problem only after it is answered correctly. */
+export function upsertRetry(
+  list: MultiplicationProblem[],
+  problem: MultiplicationProblem
+): MultiplicationProblem[] {
+  const without = list.filter((e) => !(e.a === problem.a && e.b === problem.b));
+  return [...without, { a: problem.a, b: problem.b }];
+}
+
+export function removeRetry(
+  list: MultiplicationProblem[],
+  problem: MultiplicationProblem
+): MultiplicationProblem[] {
+  return list.filter((e) => !(e.a === problem.a && e.b === problem.b));
+}
+
+export function loadRecord(): number {
+  try {
+    const raw = localStorage.getItem(RECORD_STORAGE_KEY);
+    const n = raw == null ? 0 : Number(raw);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function saveRecord(score: number): number {
+  const prev = loadRecord();
+  const next = Math.max(prev, Math.floor(score));
+  try {
+    localStorage.setItem(RECORD_STORAGE_KEY, String(next));
+  } catch {
+    /* ignore quota */
+  }
+  return next;
+}
+
+export function shouldPauseAfterAnswer(stopMode: StopMode, correct: boolean): boolean {
+  if (stopMode === "always") return true;
+  if (stopMode === "on_error") return !correct;
+  return false;
+}
