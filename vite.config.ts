@@ -1,33 +1,41 @@
-import { defineConfig } from "vite";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 
-export default defineConfig({
-  // Use relative asset URLs so `dist/index.html` works when opened locally.
-  // Also helps GitHub Pages because it doesn't assume a root base path.
-  base: "./",
-  plugins: [
-    react(),
-    viteStaticCopy({
-      targets: [
-        { src: "assets", dest: "" },
-        { src: "data", dest: "" },
-        { src: "favicon.svg", dest: "" },
-      ],
-    }),
-  ],
-  build: {
-    outDir: "dist",
-    emptyOutDir: true,
-    rollupOptions: {
-      input: {
-        main: "index.html",
+const DEFAULT_SITE_URL = "https://katrinanov.github.io/school-portal/";
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "VITE_");
+  const siteUrl = env.VITE_SITE_URL || DEFAULT_SITE_URL;
+  const base = new URL(siteUrl).pathname.replace(/\/?$/, "/");
+
+  return {
+    base,
+    define: {
+      "import.meta.env.VITE_SITE_URL": JSON.stringify(siteUrl),
+    },
+    plugins: [
+      react(),
+      viteStaticCopy({
+        targets: [{ src: "data/*/*/media/*", dest: "data", rename: { stripBase: 1 } }],
+      }),
+    ],
+    build: {
+      outDir: "dist",
+      emptyOutDir: true,
+    },
+    server: {
+      port: 5173,
+    },
+    ssgOptions: {
+      entry: "src/main.tsx",
+      dirStyle: "nested",
+      script: "async",
+      async onFinished(dir: string) {
+        await fs.copyFile(path.join(dir, "404", "index.html"), path.join(dir, "404.html"));
       },
     },
-  },
-  server: {
-    port: 5173,
-    open: true,
-  },
+  };
 });
-

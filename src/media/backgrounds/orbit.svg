@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240" viewBox="0 0 480 240" color="#647bea" aria-hidden="true" focusable="false">
+  <g transform="rotate(-17 240 120)">
+    <g data-part="outer-orbit" fill="none" stroke="currentColor" opacity=".4">
+      <path d="M47 120a193 61 0 1 1 386 0 193 61 0 1 1-386 0Z" pathLength="100" stroke-width="1.75" />
+    </g>
+    <g data-part="inner-orbit" fill="none" stroke="currentColor" opacity=".27">
+      <ellipse cx="240" cy="120" rx="153" ry="43" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1 8" />
+    </g>
+    <g data-part="outer-node" fill="currentColor">
+      <circle cx="433" cy="120" r="12" opacity=".13" />
+      <circle cx="433" cy="120" r="5" opacity=".8" />
+    </g>
+    <g data-part="inner-node" fill="currentColor" opacity=".6">
+      <circle cx="87" cy="120" r="4" />
+    </g>
+  </g>
+</svg>

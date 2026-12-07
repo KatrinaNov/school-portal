@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://katrinanov.github.io/school-portal/sitemap.xml

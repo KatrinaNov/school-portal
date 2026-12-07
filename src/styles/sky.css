@@ -1,0 +1,47 @@
+.sky {
+  display: block;
+  color: var(--c-primary);
+  pointer-events: none;
+}
+
+.sky svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* A short arc travels the ellipse. The line itself stays visible without motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-orbit [data-part="outer-orbit"] path {
+    stroke-dasharray: 16 84;
+    animation: sky-orbit 22s linear infinite;
+  }
+
+  .hero-sparkles [data-part="large-star"] {
+    animation: sky-twinkle 3.6s ease-in-out infinite;
+  }
+
+  .sky-draw [data-part="links"] path,
+  .sky-draw [data-part="tail"] path {
+    stroke-dasharray: 100;
+    animation: sky-draw 1.1s ease both;
+  }
+}
+
+@keyframes sky-orbit {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes sky-twinkle {
+  50% {
+    opacity: 0.28;
+  }
+}
+
+@keyframes sky-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+}

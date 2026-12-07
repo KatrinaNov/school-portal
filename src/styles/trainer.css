@@ -1,0 +1,508 @@
+.trainer {
+  max-width: 880px;
+}
+
+.trainer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.trainer-eyebrow {
+  margin: 0 0 var(--space-1);
+  color: var(--c-ink-2);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.trainer-top h1 {
+  margin: 0;
+}
+
+.trainer-hint {
+  color: var(--c-ink-2);
+}
+
+.trainer-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+.trainer-stat {
+  padding: var(--space-3) var(--space-2);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-s);
+  background: var(--c-surface);
+  text-align: center;
+}
+
+.trainer-stat-label {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--c-ink-2);
+}
+
+.trainer-stat strong {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+.trainer-score-hint {
+  margin-bottom: var(--space-5);
+  font-size: 0.9375rem;
+  color: var(--c-ink-2);
+}
+
+.trainer-panel,
+.trainer-play,
+.trainer-errors,
+.trainer-cheatsheet,
+.progress-card {
+  margin-bottom: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-m);
+  background: var(--c-surface);
+}
+
+.progress-planet {
+  position: absolute;
+  right: -28px;
+  bottom: -36px;
+  width: 150px;
+  opacity: 0.38;
+}
+
+.trainer-result-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.trainer-result-head h2 {
+  margin: 0;
+}
+
+.trainer-result-head img {
+  width: 120px;
+  height: auto;
+}
+
+.progress-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.trainer-fieldset {
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-s);
+}
+
+.trainer-fieldset legend {
+  padding: 0 6px;
+  font-weight: 800;
+}
+
+.trainer-check,
+.trainer-radio {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch);
+  font-weight: 700;
+}
+
+.trainer-check input,
+.trainer-radio input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--c-primary);
+}
+
+.trainer-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.trainer-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 6px 14px;
+  border: 2px solid var(--c-line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--c-surface);
+  font-weight: 800;
+}
+
+.trainer-chip:hover {
+  border-color: var(--c-primary);
+}
+
+.trainer-chip--active {
+  border-color: var(--c-ink);
+  background: var(--c-ink);
+  color: var(--c-bg);
+}
+
+.trainer-chip-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.trainer-chip:has(.trainer-chip-input:focus-visible) {
+  outline: 3px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+.trainer-play {
+  position: relative;
+  scroll-margin-top: calc(var(--header-h) + 16px);
+}
+
+.trainer-timers {
+  display: grid;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--c-line);
+}
+
+.trainer-timer-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.trainer-timer-track {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--c-surface-2);
+  overflow: hidden;
+}
+
+.trainer-timer-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  border-radius: inherit;
+}
+
+.trainer-timer-fill--question {
+  background: var(--c-star);
+}
+
+.trainer-timer-fill--session {
+  background: var(--c-primary);
+}
+
+.trainer-problem {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 var(--space-3);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 1.4rem + 3vw, 3rem);
+}
+
+.trainer-answer {
+  min-width: 2.4ch;
+  padding: 0 var(--space-2);
+  border-bottom: 4px solid var(--c-star);
+  text-align: center;
+  white-space: pre;
+}
+
+.trainer-feedback {
+  min-height: 1.6em;
+  margin-bottom: var(--space-3);
+  text-align: center;
+  font-weight: 800;
+}
+
+.trainer-feedback--ok {
+  color: var(--c-ok);
+}
+
+.trainer-feedback--bad {
+  color: var(--c-bad);
+}
+
+.trainer-feedback--idle {
+  color: var(--c-ink-2);
+  font-weight: 700;
+}
+
+.trainer-pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.trainer-pad-key {
+  min-height: 56px;
+  border: 2px solid var(--c-line-strong);
+  border-radius: var(--radius-s);
+  background: var(--c-surface);
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+
+.trainer-pad-key:hover:not(:disabled) {
+  border-color: var(--c-primary);
+  background: var(--c-primary-soft);
+}
+
+.trainer-pad-key--action {
+  background: transparent;
+  color: var(--c-primary);
+  font-size: 1rem;
+}
+
+.trainer-pad-key--action:hover:not(:disabled) {
+  background: var(--c-primary-soft);
+}
+
+.trainer-play--countdown .trainer-pad,
+.trainer-play--countdown .trainer-end-btn {
+  opacity: 0.45;
+}
+
+.trainer-panel > .btn--star,
+.trainer-end-btn {
+  margin-top: var(--space-4);
+}
+
+.trainer-end-btn {
+  display: flex;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.trainer-pause {
+  text-align: center;
+  margin-bottom: var(--space-3);
+}
+
+.trainer-countdown-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  background: rgba(14, 20, 48, 0.82);
+}
+
+.trainer-countdown-number {
+  font-family: var(--font-display);
+  font-size: clamp(7rem, 34vw, 13rem);
+  font-weight: 700;
+  line-height: 0.9;
+  color: var(--c-star);
+  animation: countdown-pop 0.55s cubic-bezier(0.2, 1.4, 0.3, 1);
+  user-select: none;
+}
+
+@keyframes countdown-pop {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.trainer-record-banner {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-s);
+  background: var(--c-star);
+  color: var(--c-on-star);
+  font-weight: 800;
+}
+
+.trainer-result-list,
+.trainer-error-list {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.trainer-error-list li {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-s);
+  background: var(--c-bad-soft);
+  font-weight: 800;
+}
+
+.trainer-error-given {
+  font-weight: 600;
+  color: var(--c-ink-2);
+}
+
+.trainer-cheatsheet-example {
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.trainer-table-wrap {
+  overflow-x: auto;
+}
+
+.trainer-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  text-align: center;
+}
+
+.trainer-table th,
+.trainer-table td {
+  padding: 2px;
+}
+
+.trainer-table-cell {
+  width: 100%;
+  min-height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--c-surface-2);
+  font-weight: 700;
+}
+
+.trainer-table-cell:hover {
+  background: var(--c-primary-soft);
+}
+
+.trainer-table-cell--active {
+  background: var(--c-star);
+  color: var(--c-on-star);
+}
+
+/* Rank (planet) progress */
+.progress-card-title,
+.progress-card-row,
+.progress-card-text {
+  position: relative;
+  z-index: 1;
+}
+
+.progress-card-title {
+  margin-bottom: var(--space-3);
+  font-size: 1.125rem;
+}
+
+.progress-card-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.progress-card-meta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.progress-card-xp {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+
+.progress-card-text {
+  margin: var(--space-3) 0 0;
+  font-size: 0.9375rem;
+  color: var(--c-ink-2);
+}
+
+.progress-ring {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex: 0 0 auto;
+}
+
+.progress-ring-track {
+  stroke: var(--c-surface-2);
+}
+
+.progress-ring-value {
+  stroke: var(--c-star);
+  transition: stroke-dashoffset 0.35s ease;
+}
+
+.progress-ring-level {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+.rank-icon {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+}
+
+.rank-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  list-style: none;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  font-size: 0.875rem;
+  color: var(--c-ink-2);
+}
+
+.rank-path li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rank-path li[data-reached="true"] {
+  color: var(--c-ink);
+  font-weight: 800;
+}
+
+.rank-path svg {
+  width: 22px;
+  height: 22px;
+}
+
+@media (max-width: 640px) {
+  .trainer-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

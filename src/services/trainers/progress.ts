@@ -1,61 +1,25 @@
 export const XP_STORAGE_KEY = "trainer:multiplication:xp";
 
 /**
- * Cumulative XP to unlock each sword tier.
+ * Cumulative XP to unlock each planet.
  * A strong 1-minute run can yield ~1000–1500 XP, so thresholds stay multi-session.
  */
 export const PROGRESS_RANKS = [
-  {
-    id: "wood",
-    name: "Деревянный",
-    title: "Деревянный меч",
-    minXp: 0,
-    sword: "wood",
-  },
-  {
-    id: "stone",
-    name: "Каменный",
-    title: "Каменный меч",
-    minXp: 6_000,
-    sword: "stone",
-  },
-  {
-    id: "iron",
-    name: "Железный",
-    title: "Железный меч",
-    minXp: 20_000,
-    sword: "iron",
-  },
-  {
-    id: "gold",
-    name: "Золотой",
-    title: "Золотой меч",
-    minXp: 55_000,
-    sword: "gold",
-  },
-  {
-    id: "diamond",
-    name: "Алмазный",
-    title: "Алмазный меч",
-    minXp: 130_000,
-    sword: "diamond",
-  },
-  {
-    id: "netherite",
-    name: "Незеритовый",
-    title: "Незеритовый меч",
-    minXp: 300_000,
-    sword: "netherite",
-  },
+  { id: "moon", name: "Луна", title: "Луна", minXp: 0, planet: "moon" },
+  { id: "mars", name: "Марс", title: "Марс", minXp: 6_000, planet: "mars" },
+  { id: "jupiter", name: "Юпитер", title: "Юпитер", minXp: 20_000, planet: "jupiter" },
+  { id: "saturn", name: "Сатурн", title: "Сатурн", minXp: 55_000, planet: "saturn" },
+  { id: "neptune", name: "Нептун", title: "Нептун", minXp: 130_000, planet: "neptune" },
+  { id: "galaxy", name: "Другая галактика", title: "Другая галактика", minXp: 300_000, planet: "galaxy" },
 ] as const;
 
 export type ProgressRank = (typeof PROGRESS_RANKS)[number];
 export type ProgressRankId = ProgressRank["id"];
-export type SwordTier = ProgressRank["sword"];
+export type PlanetId = ProgressRank["planet"];
 
 export type ProgressSnapshot = {
   totalXp: number;
-  /** 1-based sword tier index (1 = wood … 6 = netherite) */
+  /** 1-based rank index (1 = Луна … 6 = Другая галактика) */
   level: number;
   xpIntoLevel: number;
   xpForNext: number;

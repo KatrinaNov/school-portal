@@ -1,100 +1,118 @@
-import { Link, useParams } from "react-router-dom";
-import { CONFIG } from "../../core/config";
-import { useSubjectContent } from "../../services/content/useSubjectContent";
+import { Link, useLoaderData, useParams } from "react-router-dom";
+import { findGroup, findSubject, findTrainer } from "../../content/catalog";
+import type { SubjectPageData } from "../../content/pageData";
+import { paths } from "../../content/paths";
+import { Crumbs } from "../components/Crumbs";
+import { Constellation } from "../components/Sky";
+import { SubjectBadge } from "../components/SubjectBadge";
+import { summaryText } from "../components/SubjectCard";
+import { plural } from "../format";
+import { Seo } from "../seo/Seo";
+import { Component as NotFound } from "./NotFoundPage";
 
-export function SubjectPage() {
-  const { classId, subjectId } = useParams();
-  const subject =
-    classId && subjectId ? CONFIG.classes[classId]?.subjects?.[subjectId] : undefined;
+export function Component() {
+  const { groupSlug, subjectSlug } = useParams();
+  const group = findGroup(groupSlug);
+  const subject = findSubject(group, subjectSlug);
+  const data = useLoaderData() as SubjectPageData | null;
+  if (!group || !subject || !data) return <NotFound />;
 
-  const state = useSubjectContent(classId, subjectId);
+  const isClass = group.kind === "class";
+  const heading = isClass ? `${subject.name}, ${group.name}` : subject.name;
+  const quizTitle = new Map(data.quizzes.map((q) => [q.id, q.title]));
+  const trainers = (subject.trainers ?? []).map(findTrainer).filter((t) => t.status === "ready");
+  const counts = summaryText({ topics: data.topics.length, quizzes: data.quizzes.length });
 
-  if (!classId || !subjectId || !subject) {
-    return (
-      <div className="container">
-        <p>Предмет не найден</p>
-        <Link to="/" className="secondary">
-          На главную
-        </Link>
-      </div>
-    );
-  }
+  const description = isClass
+    ? `${subject.name} для ${group.label} класса онлайн: ${counts}. Читай тему и сразу проверяй себя.`
+    : `${subject.name}: ${counts}. Тесты для интереса.`;
+  const crumbs = [
+    { name: "Главная", path: paths.home() },
+    { name: group.name, path: paths.group(group) },
+    { name: subject.name, path: paths.subject(group, subject) },
+  ];
 
   return (
-    <div className="container">
-      <div className="u-flex u-gap-12 u-items-center u-justify-between">
-        <h1 className="u-m-0">{subject.name}</h1>
-        <Link to={`/class/${encodeURIComponent(classId)}`} className="secondary">
-          Назад
-        </Link>
-      </div>
-
-      {state.status === "loading" && (
-        <div className="container container--loader u-mt-12">
-          <div className="loader" />
-          <p>Загрузка тем...</p>
+    <div className="container page">
+      <Seo title={heading} description={description} path={paths.subject(group, subject)} crumbs={crumbs} />
+      <Crumbs items={crumbs} />
+      <header className="page-head subject-head">
+        <SubjectBadge icon={subject.icon} />
+        <div>
+          <h1>{heading}</h1>
+          <p className="lead">{counts}</p>
         </div>
-      )}
+      </header>
 
-      {state.status === "error" && (
-        <div className="u-mt-12">
-          <p>Ошибка загрузки: {state.error}</p>
-        </div>
-      )}
-
-      {state.status === "ready" && (
-        <div className="u-mt-12">
-          {classId === "2" && subjectId === "math" ? (
-            <section className="trainer-entry u-mb-18">
-              <h2 className="u-m-0">Тренажёры</h2>
-              <p className="trainer-hint">Быстрая тренировка без тестов — на время, как в устном счёте.</p>
-              <Link
-                className="card trainer-entry-card"
-                to={`/class/${encodeURIComponent(classId)}/${encodeURIComponent(subjectId)}/trainer/multiplication`}
-              >
-                <strong>Таблица умножения</strong>
-                <div className="u-mt-6 u-opacity-90">Примеры 1×1 … 10×10, таймер, ошибки и рекорд</div>
-              </Link>
-            </section>
-          ) : null}
-
-          {subject.showOnlyQuizzes !== true && (
-            <>
-              <h2>Темы</h2>
-              <div className="u-grid u-gap-12">
-                {state.content.paragraphs.map((p) => (
-                  <Link
-                    key={p.id}
-                    className="card"
-                    to={`/class/${encodeURIComponent(classId)}/${encodeURIComponent(
-                      subjectId
-                    )}/paragraph/${encodeURIComponent(p.id)}`}
-                  >
-                    <strong>{p.title}</strong>
-                    {p.summary ? <div className="u-mt-6 u-opacity-90">{p.summary}</div> : null}
-                  </Link>
-                ))}
-              </div>
-            </>
-          )}
-
-          <h2 className="u-mt-18">Тесты</h2>
-          <div className="u-grid u-gap-12">
-            {state.content.quizzes.map((q) => (
-              <Link
-                key={q.id}
-                className="card"
-                to={`/class/${encodeURIComponent(classId)}/${encodeURIComponent(subjectId)}/quiz/${encodeURIComponent(
-                  q.id
-                )}`}
-              >
-                {q.title}
-              </Link>
+      {trainers.length > 0 ? (
+        <section className="section" aria-labelledby="subject-trainers">
+          <h2 id="subject-trainers">Тренажёры</h2>
+          <ul className="row-list">
+            {trainers.map((t) => (
+              <li key={t.id}>
+                <Link className="row-link" to={paths.trainer(t)}>
+                  {t.name}
+                  <span className="row-link-meta">{t.description}</span>
+                </Link>
+              </li>
             ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {data.topics.length > 0 ? (
+        <section className="section" aria-labelledby="subject-topics">
+          <div className="section-head">
+            <h2 id="subject-topics">Темы</h2>
+            <Constellation className="topic-constellation sky-draw" />
           </div>
-        </div>
-      )}
+          <ol className="constellation">
+            {data.topics.map((t) => (
+              <li key={t.id} className="constellation-item">
+                <div className="card">
+                  <Link to={paths.topic(group, subject, t.id)} className="card-title">
+                    {t.title}
+                  </Link>
+                  {t.summary ? <span className="card-meta">{t.summary}</span> : null}
+                  {t.quizIds.length > 0 ? (
+                    <div className="constellation-quizzes">
+                      {t.quizIds
+                        .filter((id) => quizTitle.has(id))
+                        .map((id) => (
+                          <Link key={id} to={paths.quiz(group, subject, id)}>
+                            {quizTitle.get(id)}
+                          </Link>
+                        ))}
+                    </div>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+
+      <section className="section" aria-labelledby="subject-quizzes">
+        <h2 id="subject-quizzes">Тесты</h2>
+        {data.quizzes.length === 0 ? (
+          <div className="state">
+            <p>Тестов по этому предмету пока нет. Загляни позже или открой темы выше.</p>
+          </div>
+        ) : (
+          <ul className="row-list">
+            {data.quizzes.map((q) => (
+              <li key={q.id}>
+                <Link className="row-link" to={paths.quiz(group, subject, q.id)}>
+                  {q.title}
+                  <span className="row-link-meta">
+                    {q.questions} {plural(q.questions, "вопрос", "вопроса", "вопросов")}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
-

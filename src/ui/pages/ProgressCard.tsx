@@ -1,5 +1,6 @@
 import type { ProgressSnapshot } from "../../services/trainers/progress";
-import { SwordIcon } from "./SwordIcon";
+import { RankIcon } from "../components/RankIcon";
+import { PlanetArt } from "../components/Sky";
 
 function LevelRing({ level, progress }: { level: number; progress: number }) {
   const size = 56;
@@ -43,14 +44,15 @@ function formatXp(n: number): string {
 
 export function ProgressCard({ progress }: { progress: ProgressSnapshot }) {
   const goalLabel = progress.isMaxRank
-    ? "Максимальная лига достигнута!"
-    : `${progress.rank.title} становится сильнее, когда вы учитесь. До «${progress.nextRank?.title}» осталось ещё ${formatXp(progress.xpToNext)} опыта.`;
+    ? "Ты долетел до другой галактики."
+    : `До «${progress.nextRank?.title}» осталось ещё ${formatXp(progress.xpToNext)} опыта.`;
 
   return (
     <section className="progress-card" aria-label="Прогресс">
+      <PlanetArt className="progress-planet" />
       <h2 className="progress-card-title">Прогресс</h2>
       <div className="progress-card-row">
-        <SwordIcon tier={progress.rank.sword} title={progress.rank.title} />
+        <RankIcon planet={progress.rank.planet} title={progress.rank.title} />
         <LevelRing level={progress.level} progress={progress.progress} />
         <div className="progress-card-meta">
           <div className="progress-card-xp">
@@ -59,7 +61,7 @@ export function ProgressCard({ progress }: { progress: ProgressSnapshot }) {
               : `${formatXp(progress.xpIntoLevel)} / ${formatXp(progress.xpForNext)}`}
           </div>
           <div className="progress-card-rank">
-            Лига: <strong>{progress.rank.name}</strong>
+            Ранг: <strong>{progress.rank.name}</strong>
           </div>
         </div>
       </div>

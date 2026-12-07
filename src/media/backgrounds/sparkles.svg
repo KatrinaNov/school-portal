@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180" viewBox="0 0 240 180" color="#647bea" aria-hidden="true" focusable="false">
+  <g data-part="large-star" fill="currentColor">
+    <path d="M141 49c4 19 11 26 30 30-19 4-26 11-30 30-4-19-11-26-30-30 19-4 26-11 30-30Z" opacity=".57" />
+  </g>
+  <g data-part="small-star" fill="currentColor">
+    <path d="M74 107c2.4 11 7 15.6 18 18-11 2.4-15.6 7-18 18-2.4-11-7-15.6-18-18 11-2.4 15.6-7 18-18Z" opacity=".43" />
+  </g>
+  <g data-part="far-star" fill="currentColor">
+    <path d="M195 26c1.7 7.3 4.7 10.3 12 12-7.3 1.7-10.3 4.7-12 12-1.7-7.3-4.7-10.3-12-12 7.3-1.7 10.3-4.7 12-12Z" opacity=".49" />
+  </g>
+  <g data-part="dots" fill="currentColor" opacity=".32">
+    <circle cx="41" cy="76" r="2.5" />
+    <circle cx="96" cy="39" r="3" />
+    <circle cx="183" cy="120" r="2.5" />
+    <circle cx="131" cy="150" r="2" />
+  </g>
+</svg>

@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { reachGoal } from "../../analytics";
+import { findTrainer } from "../../content/catalog";
+import { paths } from "../../content/paths";
+import { Kometka } from "../components/Kometka";
+import { Crumbs } from "../components/Crumbs";
+import { Seo } from "../seo/Seo";
 import { ProgressCard } from "./ProgressCard";
 import {
   DEFAULT_TRAINER_SETTINGS,
@@ -89,9 +95,7 @@ function CheatSheet() {
   );
 }
 
-export function MultiplicationTrainerPage() {
-  const { classId = "2", subjectId = "math" } = useParams();
-
+export function Component() {
   const [settings, setSettings] = useState<TrainerSettings>(DEFAULT_TRAINER_SETTINGS);
   const [phase, setPhase] = useState<Phase>("setup");
   const [problem, setProblem] = useState<MultiplicationProblem>(() => nextProblem([], null));
@@ -113,6 +117,9 @@ export function MultiplicationTrainerPage() {
   const playRef = useRef<HTMLElement | null>(null);
 
   const answeringLock = useRef(false);
+  const sessionOpen = useRef(false);
+  const answeredRef = useRef(0);
+  const correctRef = useRef(0);
   const sessionEndAt = useRef(0);
   const questionEndAt = useRef<number | null>(null);
   const problemRef = useRef(problem);
@@ -163,6 +170,14 @@ export function MultiplicationTrainerPage() {
   const finishSession = useCallback(() => {
     setPhase("finished");
     answeringLock.current = false;
+    if (sessionOpen.current) {
+      sessionOpen.current = false;
+      reachGoal("trainer_finish", {
+        trainer: "multiplication",
+        answered: answeredRef.current,
+        correct: correctRef.current,
+      });
+    }
     const prevRecord = record;
     const nextRecord = saveRecord(scoreRef.current);
     setIsNewRecord(scoreRef.current > prevRecord && scoreRef.current > 0);
@@ -208,6 +223,8 @@ export function MultiplicationTrainerPage() {
       }
 
       setFeedback(fb);
+      answeredRef.current += 1;
+      if (isCorrect) correctRef.current += 1;
       setAnsweredCount((n) => n + 1);
 
       if (shouldPauseAfterAnswer(settingsRef.current.stopMode, isCorrect)) {
@@ -265,6 +282,13 @@ export function MultiplicationTrainerPage() {
       setQuestionLeftMs(null);
     }
     answeringLock.current = false;
+    if (!sessionOpen.current) {
+      sessionOpen.current = true;
+      reachGoal("trainer_start", {
+        trainer: "multiplication",
+        duration: Math.round(settingsRef.current.durationMs / 1000),
+      });
+    }
     setPhase("running");
   }, []);
 
@@ -273,6 +297,9 @@ export function MultiplicationTrainerPage() {
     setScore(0);
     setCorrectCount(0);
     setAnsweredCount(0);
+    answeredRef.current = 0;
+    correctRef.current = 0;
+    sessionOpen.current = false;
     setMultiplier(1);
     setErrors([]);
     setRetryQueue([]);
@@ -387,23 +414,33 @@ export function MultiplicationTrainerPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [phase, appendDigit, backspace, reveal, resolveAnswer, input, continueAfterPause]);
 
-  const backLink = `/class/${encodeURIComponent(classId)}/${encodeURIComponent(subjectId)}`;
+  const trainer = findTrainer("multiplication");
+  const crumbs = [
+    { name: "Главная", path: paths.home() },
+    { name: "Тренажёры", path: paths.trainers() },
+    { name: trainer.name, path: paths.trainer(trainer) },
+  ];
 
   return (
-    <div className="container trainer">
+    <div className="container page trainer">
+      <Seo
+        title="Таблица умножения"
+        description="Тренажёр таблицы умножения: примеры от 1×1 до 10×10 на время, повтор ошибок и ранг за опыт."
+        path={paths.trainer(trainer)}
+        crumbs={crumbs}
+      />
+      <Crumbs items={crumbs} />
       <div className="trainer-top">
         <div>
-          <p className="trainer-eyebrow">2 класс · Математика</p>
-          <h1 className="u-m-0">Таблица умножения</h1>
+          <p className="trainer-eyebrow">Тренажёр</p>
+          <h1>Таблица умножения</h1>
         </div>
-        <Link to={backLink} className="secondary">
-          Назад
+        <Link to={paths.trainers()} className="btn btn--secondary">
+          К тренажёрам
         </Link>
       </div>
 
-      <p className="trainer-hint">
-        Цифры на клавиатуре — ответ. Пробел — посмотреть ответ.
-      </p>
+      <p className="trainer-hint">Цифры на клавиатуре вводят ответ. Пробел показывает ответ.</p>
 
       <div className="trainer-stats" aria-label="Статистика тренировки">
         <div className="trainer-stat">
@@ -425,7 +462,7 @@ export function MultiplicationTrainerPage() {
       </div>
       <p className="trainer-score-hint">
         Очки: <strong>10 × множитель</strong> за верный ответ. Серия верных поднимает множитель до{" "}
-        <strong>X10</strong>. Ошибка сбрасывает на <strong>X1</strong>. Эти же очки идут в опыт меча.
+        <strong>X10</strong>. Ошибка сбрасывает на <strong>X1</strong>. Эти же очки идут в опыт ранга.
       </p>
 
       <ProgressCard progress={progress} />
@@ -445,9 +482,7 @@ export function MultiplicationTrainerPage() {
 
           <fieldset className="trainer-fieldset">
             <legend>Умножение на</legend>
-            <p className="trainer-hint u-mt-0">
-              Можно выбрать несколько. Если ничего не выбрано — вся таблица.
-            </p>
+            <p className="trainer-hint">Можно выбрать несколько. Если ничего не выбрано, берётся вся таблица.</p>
             <div className="trainer-chips">
               {FACTOR_OPTIONS.map((n) => {
                 const checked = settings.factors.includes(n);
@@ -534,7 +569,7 @@ export function MultiplicationTrainerPage() {
             </div>
           </fieldset>
 
-          <button type="button" className="trainer-start" onClick={startSession}>
+          <button type="button" className="btn btn--star" onClick={startSession}>
             Начать тренировку
           </button>
         </section>
@@ -605,7 +640,7 @@ export function MultiplicationTrainerPage() {
           {phase === "paused" ? (
             <div className="trainer-pause">
               {lastPauseReason ? <p>{lastPauseReason.text}</p> : null}
-              <button type="button" onClick={continueAfterPause}>
+              <button type="button" className="btn" onClick={continueAfterPause}>
                 Дальше
               </button>
             </div>
@@ -658,7 +693,7 @@ export function MultiplicationTrainerPage() {
 
           <button
             type="button"
-            className="secondary trainer-end-btn"
+            className="btn btn--secondary trainer-end-btn"
             disabled={phase === "countdown"}
             onClick={finishSession}
           >
@@ -677,7 +712,14 @@ export function MultiplicationTrainerPage() {
 
       {phase === "finished" && (
         <section className="trainer-panel trainer-result">
-          <h2>Статистика тренировки</h2>
+          <div className="trainer-result-head">
+            <Kometka
+              width={140}
+              mood={isNewRecord || (answeredCount > 0 && correctCount / answeredCount >= 0.7) ? "celebrating" : "encouraging"}
+              alt={isNewRecord ? "Кометка празднует рекорд" : "Кометка после тренировки"}
+            />
+            <h2>Статистика тренировки</h2>
+          </div>
           {isNewRecord ? <p className="trainer-record-banner">Новый рекорд!</p> : null}
           <ul className="trainer-result-list">
             <li>
@@ -693,11 +735,11 @@ export function MultiplicationTrainerPage() {
               Ошибок: <strong>{errors.length}</strong>
             </li>
           </ul>
-          <div className="trainer-result-actions">
-            <button type="button" onClick={startSession}>
+          <div className="btn-row">
+            <button type="button" className="btn btn--star" onClick={startSession}>
               Новая тренировка
             </button>
-            <button type="button" className="secondary" onClick={() => setPhase("setup")}>
+            <button type="button" className="btn btn--secondary" onClick={() => setPhase("setup")}>
               Настройки
             </button>
           </div>

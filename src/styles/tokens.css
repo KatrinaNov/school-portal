@@ -1,0 +1,98 @@
+:root {
+  color-scheme: light;
+
+  --c-ink: #1b2559;
+  --c-ink-2: #4a5578;
+  --c-primary: #3b5bdb;
+  --c-primary-hover: #2f4ac0;
+  --c-primary-soft: #e7ecff;
+  --c-on-primary: #ffffff;
+  --c-star: #ffc845;
+  --c-star-hover: #ffb81f;
+  --c-on-star: #1b2559;
+  --c-mark: #ffc845;
+  --c-mark-ink: #1b2559;
+  --c-bg: #f6f7fb;
+  --c-surface: #ffffff;
+  --c-surface-2: #eef1f9;
+  --c-line: #dce1ef;
+  --c-line-strong: #b9c2dc;
+  --c-ok: #1e7f4f;
+  --c-ok-soft: #e3f5ec;
+  --c-bad: #b42318;
+  --c-bad-soft: #fdecea;
+  --c-header: #1b2559;
+  --c-on-header: #ffffff;
+
+  --subj-math: #3b5bdb;
+  --subj-math-soft: #e7ecff;
+  --subj-lang: #0b7285;
+  --subj-lang-soft: #e0f4f6;
+  --subj-english: #c2255c;
+  --subj-english-soft: #fde8ef;
+  --subj-history: #a55a0a;
+  --subj-history-soft: #fdf0dc;
+  --subj-world: #2b8a3e;
+  --subj-world-soft: #e5f5e8;
+  --subj-game: #5c6b2e;
+  --subj-game-soft: #eef2dc;
+
+  --font-display: "Unbounded", "Trebuchet MS", sans-serif;
+  --font-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  --shadow-raised: 0 10px 30px rgba(27, 37, 89, 0.12);
+  --shadow-hover: 0 6px 18px rgba(27, 37, 89, 0.1);
+
+  --touch: 44px;
+  --container: 1120px;
+  --header-h: 64px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --c-ink: #eef1ff;
+  --c-ink-2: #b7c0e6;
+  --c-primary: #8ea2ff;
+  --c-primary-hover: #aab9ff;
+  --c-primary-soft: #232e63;
+  --c-on-primary: #0e1430;
+  --c-mark: transparent;
+  --c-mark-ink: #ffc845;
+  --c-bg: #0e1430;
+  --c-surface: #172045;
+  --c-surface-2: #1e2958;
+  --c-line: #2a3566;
+  --c-line-strong: #3d4a85;
+  --c-ok: #6ee7a8;
+  --c-ok-soft: #123b2b;
+  --c-bad: #ff9b8f;
+  --c-bad-soft: #43181a;
+  --c-header: #0a0f26;
+  --subj-math: #9fb0ff;
+  --subj-math-soft: #232e63;
+  --subj-lang: #66d9e8;
+  --subj-lang-soft: #10363d;
+  --subj-english: #ff8fb4;
+  --subj-english-soft: #45162a;
+  --subj-history: #ffc078;
+  --subj-history-soft: #41290c;
+  --subj-world: #8ce99a;
+  --subj-world-soft: #153a1d;
+  --subj-game: #c0d47a;
+  --subj-game-soft: #2c3414;
+  --shadow-raised: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-hover: 0 6px 18px rgba(0, 0, 0, 0.35);
+}

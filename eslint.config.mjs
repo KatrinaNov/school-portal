@@ -4,11 +4,11 @@ import tseslint from "@typescript-eslint/eslint-plugin";
 
 export default [
   {
-    ignores: ["dist/**", "node_modules/**", ".firebase/**", "**/*.html"],
+    ignores: ["dist/**", "node_modules/**", ".vite-react-ssg-temp/**", "**/*.html"],
   },
   js.configs.recommended,
   {
-    files: ["assets/**/*.js", "admin.html", "assets/**/*.cjs"],
+    files: ["src/quiz-engine/**/*.js"],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: "script",
@@ -58,27 +58,7 @@ export default [
     },
   },
   {
-    files: ["src/**/*.js", "vite.config.ts"],
-    languageOptions: {
-      ecmaVersion: 2022,
-      sourceType: "module",
-      globals: {
-        window: "readonly",
-        document: "readonly",
-        location: "readonly",
-        console: "readonly",
-        setTimeout: "readonly",
-        clearTimeout: "readonly",
-      },
-    },
-    rules: {
-      "no-empty": "off",
-      "no-unused-vars": ["warn", { argsIgnorePattern: "^_", caughtErrorsIgnorePattern: "^_" }],
-      "no-undef": "warn",
-    },
-  },
-  {
-    files: ["src/**/*.ts", "src/**/*.tsx"],
+    files: ["src/**/*.ts", "src/**/*.tsx", "vite.config.ts"],
     languageOptions: {
       parser: tsParser,
       ecmaVersion: 2022,

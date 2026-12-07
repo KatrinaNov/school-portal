@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200" color="#647bea" aria-hidden="true" focusable="false">
+  <g data-part="links" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M43 149 108 81 173 116 242 52 315 76" pathLength="100" stroke-width="2" opacity=".42" />
+    <path d="M173 116 221 159 280 142" pathLength="100" stroke-width="1.5" opacity=".28" />
+  </g>
+  <g data-part="stars" fill="currentColor">
+    <g data-part="star-1" opacity=".63"><circle cx="43" cy="149" r="4" /></g>
+    <g data-part="star-2" opacity=".76"><circle cx="108" cy="81" r="5" /></g>
+    <g data-part="star-3" opacity=".7"><circle cx="173" cy="116" r="4.5" /></g>
+    <g data-part="star-4" opacity=".83">
+      <path d="M242 39c2 8 5 11 13 13-8 2-11 5-13 13-2-8-5-11-13-13 8-2 11-5 13-13Z" />
+    </g>
+    <g data-part="star-5" opacity=".63"><circle cx="315" cy="76" r="4" /></g>
+    <g data-part="star-6" opacity=".48"><circle cx="221" cy="159" r="3" /></g>
+    <g data-part="star-7" opacity=".48"><circle cx="280" cy="142" r="3" /></g>
+  </g>
+</svg>

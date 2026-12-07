@@ -1,0 +1,454 @@
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--space-5);
+}
+
+@media (max-width: 560px) {
+  .container {
+    padding-inline: var(--space-4);
+  }
+}
+
+.page {
+  padding-block: var(--space-6) var(--space-8);
+}
+
+.page-head {
+  margin-bottom: var(--space-6);
+  max-width: 760px;
+}
+
+.lead {
+  font-size: 1.125rem;
+  color: var(--c-ink-2);
+}
+
+.muted {
+  color: var(--c-ink-2);
+}
+
+.page--after-hero {
+  padding-top: var(--space-4);
+}
+
+.section {
+  margin-top: var(--space-7);
+}
+
+.section:first-child {
+  margin-top: 0;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+
+.section-head h2 {
+  margin: 0;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch);
+  padding: 10px 20px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-s);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    transform 0.1s;
+}
+
+.btn:hover {
+  background: var(--c-primary-hover);
+  color: var(--c-on-primary);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+}
+
+.btn--secondary {
+  background: transparent;
+  color: var(--c-primary);
+  border-color: var(--c-line-strong);
+}
+
+.btn--secondary:hover {
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+  border-color: var(--c-primary);
+}
+
+.btn--star {
+  background: var(--c-star);
+  color: var(--c-on-star);
+}
+
+.btn--star:hover {
+  background: var(--c-star-hover);
+  color: var(--c-on-star);
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Chips: class numbers */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 6px 16px;
+  border: 2px solid var(--c-line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.chip:hover {
+  border-color: var(--c-primary);
+  color: var(--c-ink);
+}
+
+.chip[aria-current="page"],
+.chip[aria-selected="true"] {
+  background: var(--c-ink);
+  border-color: var(--c-ink);
+  color: var(--c-bg);
+}
+
+/* Status label for content that is not published yet */
+.soon {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--radius-s);
+  background: var(--c-surface-2);
+  color: var(--c-ink-2);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+/* Cards */
+.card {
+  position: relative;
+  display: block;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-m);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  text-decoration: none;
+}
+
+a.card {
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+
+a.card:hover {
+  border-color: var(--c-primary);
+  box-shadow: var(--shadow-hover);
+  color: var(--c-ink);
+  transform: translateY(-2px);
+}
+
+.card-title {
+  display: block;
+  margin: 0;
+  font-family: var(--font-body);
+  letter-spacing: 0;
+  font-weight: 800;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+.card-meta {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--c-ink-2);
+  font-size: 0.9375rem;
+}
+
+.card--muted {
+  background: transparent;
+  border-style: dashed;
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+
+/* Subject card: typographic badge carries the subject color */
+.subject-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 92px;
+}
+
+.subject-badge {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--badge-soft, var(--c-primary-soft));
+  color: var(--badge, var(--c-primary));
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.subject-badge[data-kind="math"],
+.subject-badge[data-kind="algebra"],
+.subject-badge[data-kind="geometry"],
+.subject-badge[data-kind="physics"] {
+  --badge: var(--subj-math);
+  --badge-soft: var(--subj-math-soft);
+}
+
+.subject-badge[data-kind="russian"],
+.subject-badge[data-kind="belarusian"] {
+  --badge: var(--subj-lang);
+  --badge-soft: var(--subj-lang-soft);
+}
+
+.subject-badge[data-kind="english"] {
+  --badge: var(--subj-english);
+  --badge-soft: var(--subj-english-soft);
+}
+
+.subject-badge[data-kind="history"] {
+  --badge: var(--subj-history);
+  --badge-soft: var(--subj-history-soft);
+}
+
+.subject-badge[data-kind="world"] {
+  --badge: var(--subj-world);
+  --badge-soft: var(--subj-world-soft);
+}
+
+.subject-badge[data-kind="game"] {
+  --badge: var(--subj-game);
+  --badge-soft: var(--subj-game-soft);
+}
+
+.subject-card .soon {
+  margin-top: var(--space-1);
+}
+
+/* Compact list rows: quizzes */
+.row-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.row-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 56px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-s);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.row-link:hover {
+  border-color: var(--c-primary);
+  color: var(--c-ink);
+}
+
+.row-link-meta {
+  flex: 0 0 auto;
+  color: var(--c-ink-2);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+/* Constellation: the identity motif. Stars joined by a line show the order of topics. */
+.constellation {
+  --star-size: 18px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+
+.constellation::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--star-size) / 2 - 1px);
+  top: 28px;
+  bottom: 28px;
+  border-left: 2px dashed var(--c-line-strong);
+}
+
+.constellation-item {
+  position: relative;
+  padding-left: calc(var(--star-size) + var(--space-4));
+  margin-bottom: var(--space-3);
+}
+
+.constellation-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22px;
+  width: var(--star-size);
+  height: var(--star-size);
+  background: var(--c-star);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+
+.constellation-item .card {
+  padding-block: var(--space-4);
+}
+
+.constellation-quizzes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.constellation-quizzes a {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+/* Breadcrumbs */
+.crumbs {
+  margin-bottom: var(--space-4);
+  font-size: 0.9375rem;
+}
+
+.crumbs ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--c-ink-2);
+}
+
+.crumbs li + li::before {
+  content: "/";
+  color: var(--c-line-strong);
+}
+
+.crumbs a {
+  color: var(--c-ink-2);
+}
+
+.crumbs a:hover {
+  color: var(--c-primary);
+}
+
+/* Empty / error states */
+.state {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px dashed var(--c-line-strong);
+  border-radius: var(--radius-m);
+  background: var(--c-surface);
+}
+
+.state p {
+  margin: 0;
+}
+
+/* Form fields */
+.field {
+  width: 100%;
+  min-height: var(--touch);
+  padding: 10px 14px;
+  border: 2px solid var(--c-line-strong);
+  border-radius: var(--radius-s);
+  background: var(--c-surface);
+  font-size: 1.0625rem;
+}
+
+.field:focus-visible {
+  border-color: var(--c-primary);
+  outline-offset: 0;
+}
+
+/* Theme toggle and icon buttons */
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: inherit;
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.icon-btn svg {
+  width: 22px;
+  height: 22px;
+}
