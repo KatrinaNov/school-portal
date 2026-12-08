@@ -8,6 +8,7 @@ export const paths = {
   quiz: (g: Group, s: Subject, quizId: string) => `/${g.slug}/${s.slug}/testy/${encodeURIComponent(quizId)}/`,
   trainers: () => "/trenazhery/",
   trainer: (t: Trainer) => `/trenazhery/${t.slug}/`,
+  englishGrade: (gradeSlug: string) => `/trenazhery/anglijskie-slova/${gradeSlug}/`,
   about: () => "/o-proekte/",
   privacy: () => "/politika-konfidencialnosti/",
 };

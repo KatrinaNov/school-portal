@@ -164,15 +164,27 @@ export function Component() {
               </div>
               <MultiplicationSample />
             </div>
-            {otherTrainers.map((t) => (
-              <div key={t.id} className="card card--muted trainer-card trainer-card--soon">
-                <div>
-                  <h3>{t.name}</h3>
-                  <p>{t.description}</p>
-                  <span className="soon">Скоро</span>
+            {otherTrainers.map((t) =>
+              t.status === "ready" ? (
+                <div key={t.id} className="card trainer-card trainer-card--plain">
+                  <div>
+                    <h3>{t.name}</h3>
+                    <p>{t.description}</p>
+                    <Link className="btn btn--star" to={paths.trainer(t)}>
+                      Открыть тренажёр
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ) : (
+                <div key={t.id} className="card card--muted trainer-card trainer-card--soon">
+                  <div>
+                    <h3>{t.name}</h3>
+                    <p>{t.description}</p>
+                    <span className="soon">Скоро</span>
+                  </div>
+                </div>
+              )
+            )}
           </div>
         </section>
 

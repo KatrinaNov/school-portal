@@ -38,6 +38,12 @@ export const routes: RouteRecord[] = [
       { path: "trenazhery", lazy: () => import("./ui/pages/TrainersPage") },
       { path: "trenazhery/tablica-umnozheniya", lazy: () => import("./ui/pages/MultiplicationTrainerPage") },
       { path: "trenazhery/anglijskie-slova", lazy: () => import("./ui/pages/EnglishWordsPage") },
+      {
+        path: "trenazhery/anglijskie-slova/:gradeSlug",
+        lazy: () => import("./ui/pages/EnglishWordsPage"),
+        getStaticPaths: () =>
+          GROUPS.filter((g) => g.kind === "class").map((g) => `/trenazhery/anglijskie-slova/${g.slug}`),
+      },
       { path: "o-proekte", lazy: () => import("./ui/pages/AboutPage") },
       { path: "politika-konfidencialnosti", lazy: () => import("./ui/pages/PrivacyPage") },
       { path: "404", lazy: () => import("./ui/pages/NotFoundPage") },

@@ -105,7 +105,14 @@ export const GROUPS: Group[] = [
     subjects: [
       { id: "algebra", slug: "algebra", name: "Алгебра", icon: "algebra", status: "soon" },
       { id: "geometry", slug: "geometriya", name: "Геометрия", icon: "geometry", status: "soon" },
-      { id: "english", slug: "anglijskij-yazyk", name: "Английский язык", icon: "english", status: "soon" },
+      {
+        id: "english",
+        slug: "anglijskij-yazyk",
+        name: "Английский язык",
+        icon: "english",
+        status: "soon",
+        trainers: ["english-words"],
+      },
       { id: "historybel", slug: "istoriya-belarusi", name: "История Беларуси", icon: "history", status: "soon" },
       { id: "physics", slug: "fizika", name: "Физика", icon: "physics", status: "soon" },
     ],
@@ -133,8 +140,8 @@ export const TRAINERS: Trainer[] = [
     id: "english-words",
     slug: "anglijskie-slova",
     name: "Английские слова",
-    description: "Карточки, выбор перевода и написание слов по классам.",
-    status: "soon",
+    description: "Слова по юнитам: сначала выбор перевода, потом письмо. Ошибки возвращаются.",
+    status: "ready",
   },
 ];
 

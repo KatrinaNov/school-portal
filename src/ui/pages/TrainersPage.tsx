@@ -14,7 +14,7 @@ export function Component() {
     <div className="container page">
       <Seo
         title="Тренажёры"
-        description="Тренажёры для школьников: таблица умножения уже работает, английские слова готовятся."
+        description="Тренажёры для школьников: таблица умножения и английские слова."
         path={paths.trainers()}
         crumbs={crumbs}
       />
