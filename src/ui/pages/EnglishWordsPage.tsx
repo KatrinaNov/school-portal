@@ -113,10 +113,12 @@ function GradeTrainer({ gradeId, gradeSlug, gradeName }: { gradeId: string; grad
     { name: "Английские слова", path: trainerPath },
     { name: gradeName, path },
   ];
-  const [params, setParams] = useSearchParams();
-  const requested = params.get("unit");
-  const unit = pack?.units.find((item) => item.id === requested) ?? pack?.units[0];
+  const [params] = useSearchParams();
+  const [viewId, setViewId] = useState<string | null>(() => params.get("unit"));
+  const unit = pack?.units.find((item) => item.id === viewId) ?? pack?.units[0];
   const [picked, setPicked] = useState<string[]>([]);
+  const [unitsOpen, setUnitsOpen] = useState(false);
+  const unitMenuRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<"list" | "practice" | "result" | "control" | "control-result">("list");
   const [level, setLevel] = useState<WordLevel | null>(null);
   const [controlUnit, setControlUnit] = useState<WordUnit | null>(null);
@@ -137,6 +139,100 @@ function GradeTrainer({ gradeId, gradeSlug, gradeName }: { gradeId: string; grad
       setStats(emptyStats());
     }
   }, [gradeId]);
+
+  useEffect(() => {
+    if (!unitsOpen) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!unitMenuRef.current?.contains(event.target as Node)) setUnitsOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setUnitsOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [unitsOpen]);
+
+  const running = mode !== "list";
+  useEffect(() => {
+    if (!running) return;
+    const mq = window.matchMedia("(max-width: 800px)");
+    const root = document.documentElement;
+    let locked = false;
+    let scrollY = 0;
+
+    const clearSheet = () => {
+      root.style.removeProperty("--words-sheet-top");
+      root.style.removeProperty("--words-sheet-height");
+      root.removeAttribute("data-words-keyboard");
+    };
+
+    const unlock = () => {
+      if (!locked) return;
+      document.body.style.position = "";
+      document.body.style.top = "";
+      document.body.style.left = "";
+      document.body.style.right = "";
+      document.body.style.width = "";
+      window.scrollTo(0, scrollY);
+      locked = false;
+      clearSheet();
+    };
+
+    const applyViewport = () => {
+      if (!mq.matches) return;
+      const viewport = window.visualViewport;
+      const height = viewport?.height ?? window.innerHeight;
+      const top = viewport?.offsetTop ?? 0;
+      root.style.setProperty("--words-sheet-top", `${top}px`);
+      root.style.setProperty("--words-sheet-height", `${height}px`);
+      root.toggleAttribute("data-words-keyboard", height < 520);
+    };
+
+    const sync = () => {
+      if (!mq.matches) {
+        unlock();
+        return;
+      }
+      if (!locked) {
+        scrollY = window.scrollY;
+        document.body.style.position = "fixed";
+        document.body.style.top = `-${scrollY}px`;
+        document.body.style.left = "0";
+        document.body.style.right = "0";
+        document.body.style.width = "100%";
+        locked = true;
+      }
+      applyViewport();
+    };
+
+    const onFocusIn = (event: FocusEvent) => {
+      if (!(event.target instanceof HTMLInputElement)) return;
+      window.setTimeout(applyViewport, 50);
+      window.setTimeout(applyViewport, 300);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMode("list");
+    };
+
+    sync();
+    mq.addEventListener("change", sync);
+    window.visualViewport?.addEventListener("resize", applyViewport);
+    window.visualViewport?.addEventListener("scroll", applyViewport);
+    document.addEventListener("focusin", onFocusIn);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      unlock();
+      mq.removeEventListener("change", sync);
+      window.visualViewport?.removeEventListener("resize", applyViewport);
+      window.visualViewport?.removeEventListener("scroll", applyViewport);
+      document.removeEventListener("focusin", onFocusIn);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [running]);
 
   if (!pack || !unit) {
     return (
@@ -171,11 +267,12 @@ function GradeTrainer({ gradeId, gradeSlug, gradeName }: { gradeId: string; grad
   };
 
   const chooseUnit = (next: WordUnit) => {
-    setParams({ unit: next.id }, { replace: true });
+    setViewId(next.id);
     setMode("list");
   };
 
   const toggleUnit = (id: string) => {
+    setViewId(id);
     setPicked((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
   };
 
@@ -260,6 +357,14 @@ function GradeTrainer({ gradeId, gradeSlug, gradeName }: { gradeId: string; grad
     else setMode("list");
   };
 
+  const pickedUnits = pack.units.filter((item) => picked.includes(item.id));
+  const menuLabel =
+    pickedUnits.length === 0
+      ? "Выбери юниты"
+      : pickedUnits.length === 1
+        ? `${pickedUnits[0].number}. ${pickedUnits[0].title}`
+        : `Юниты: ${pickedUnits.length}`;
+
   return (
     <div className="container page">
       <Seo
@@ -309,7 +414,7 @@ function GradeTrainer({ gradeId, gradeSlug, gradeName }: { gradeId: string; grad
         Слово закрывается после двух верных ответов. Если была ошибка, нужны ещё верный выбор и верное письмо.
         {journey.next ? ` До планеты «${journey.next.name}» ещё ${journey.next.words - learnedTotal} ${plural(journey.next.words - learnedTotal, "слово", "слова", "слов")}.` : " Все планеты открыты."}
       </p>
-      <ol className="rank-path" aria-label="Планеты">
+      <ol className="rank-path words-planets" aria-label="Планеты">
         {wordPlanets(totalWords).map((planet) => (
           <li key={planet.id} data-reached={learnedTotal >= planet.words ? "true" : "false"}>
             <RankIcon planet={planet.id} title={planet.name} />
@@ -319,6 +424,44 @@ function GradeTrainer({ gradeId, gradeSlug, gradeName }: { gradeId: string; grad
       </ol>
 
       <div className="words-layout">
+        <div className="words-unit-menu" ref={unitMenuRef}>
+          <button
+            type="button"
+            className="words-unit-menu-btn"
+            aria-expanded={unitsOpen}
+            aria-controls="words-unit-panel"
+            onClick={() => setUnitsOpen((open) => !open)}
+          >
+            <span>{menuLabel}</span>
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d={unitsOpen ? "m2 8 4-4 4 4" : "m2 4 4 4 4-4"} />
+            </svg>
+          </button>
+          <ul id="words-unit-panel" className="words-unit-panel" hidden={!unitsOpen}>
+              {pack.units.map((item) => {
+                const done = closedIn(item.words, stats);
+                return (
+                  <li key={item.id}>
+                    <label className="words-unit-option">
+                      <input
+                        type="checkbox"
+                        checked={picked.includes(item.id)}
+                        onChange={() => toggleUnit(item.id)}
+                      />
+                      <span>
+                        <span className="words-unit-title">
+                          {item.number}. {item.title}
+                        </span>
+                        <small>
+                          закрыто {done} из {item.words.length}
+                        </small>
+                      </span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+        </div>
         <ul className="words-units" aria-label="Юниты">
           {pack.units.map((item) => {
             const done = closedIn(item.words, stats);
@@ -350,7 +493,11 @@ function GradeTrainer({ gradeId, gradeSlug, gradeName }: { gradeId: string; grad
           })}
         </ul>
 
-        <section aria-labelledby="words-unit-title">
+        <section
+          className={mode === "list" ? undefined : "words-stage words-stage--run"}
+          aria-labelledby={mode === "list" ? "words-unit-title" : undefined}
+          aria-label={mode === "list" ? undefined : "Задание"}
+        >
           {mode === "list" ? (
             <LevelList
               gradeId={gradeId}
@@ -448,7 +595,7 @@ function LevelList({
       <h2 id="words-unit-title">Уровни</h2>
       <p className="trainer-hint">
         {levels.length === 0
-          ? "Отметь хотя бы один юнит слева. Тогда здесь появятся его уровни."
+          ? "Отметь хотя бы один юнит. Тогда здесь появятся его уровни."
           : "Уровень идёт по порядку учебника. Заход берёт до 10 слов, которые ещё не закрыты."}
       </p>
       {groups.length > 0 ? (
