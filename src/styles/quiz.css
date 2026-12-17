@@ -188,6 +188,18 @@
 
 .quiz-result-art {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.quiz-result:has(.quiz-star--prize) {
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+
+.quiz-result-art:has(.quiz-star--prize) img {
+  width: 120px;
+  height: auto;
 }
 
 .quiz-comet {
@@ -236,12 +248,18 @@
 }
 
 @media (max-width: 560px) {
-  .quiz-result {
+  .quiz-result,
+  .quiz-result:has(.quiz-star--prize) {
     grid-template-columns: 1fr;
+    line-height: 1.3;
   }
 
   .quiz-result img {
     width: 120px;
+  }
+
+  .star-goal {
+    line-height: 1.25;
   }
 }
 
@@ -310,6 +328,65 @@
   color: var(--c-bad);
 }
 
+.quiz-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.quiz-star {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  background: var(--c-star);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+.quiz-star--prize {
+  width: 72px;
+  height: 72px;
+}
+
+.star-progress {
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.star-goal {
+  margin: 0 0 var(--space-3);
+  font-weight: 800;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.star-left {
+  margin: var(--space-2) 0 0;
+  color: var(--c-ink-2);
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.star-win {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.35rem;
+}
+
+.star-track {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--c-surface-2);
+  overflow: hidden;
+}
+
+.star-track-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--c-star);
+}
+
 .quiz-back {
   display: none;
 }
@@ -371,7 +448,7 @@
     flex: none;
     margin-bottom: 8px;
     font-size: 1rem;
-    line-height: 1.25;
+    line-height: 1.2;
   }
 
   .quiz-sheet .answers {
@@ -383,7 +460,7 @@
     padding: 8px 10px;
     gap: 8px;
     font-size: 0.875rem;
-    line-height: 1.25;
+    line-height: 1.2;
   }
 
   .quiz-sheet .answer-mark {

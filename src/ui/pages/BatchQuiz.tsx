@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { reachGoal } from "../../analytics";
 import type { Group, Subject } from "../../content/catalog";
-import type { QuizPageData } from "../../content/pageData";
+import { quizDisplayTitle, type QuizPageData } from "../../content/pageData";
 import { paths } from "../../content/paths";
 import { drawBatch, openingDeck } from "../../content/quizBatch";
 import { optionText } from "../../content/quizCheck";
+import { addQuizLevel, hasQuizStar, quizLevelsKey, readQuizLevels, STAR_AFTER_LEVELS } from "../../content/quizLevels";
 import type { QuizQuestion } from "../../content/types";
+import { plural } from "../format";
 import { Kometka, type KometkaMood } from "../components/Kometka";
 import { Crumbs } from "../components/Crumbs";
 import { Seo } from "../seo/Seo";
@@ -30,6 +32,36 @@ type Round = {
   answered: number;
 };
 
+function QuizStar({ prize = false, label = "Звезда" }: { prize?: boolean; label?: string }) {
+  return <span className={prize ? "quiz-star quiz-star--prize" : "quiz-star"} role="img" aria-label={label} />;
+}
+
+function levelsLeftLabel(left: number): string {
+  return `До звезды осталось ${left} ${plural(left, "уровень", "уровня", "уровней")}.`;
+}
+
+function StarProgress({ cleared, celebrate }: { cleared: number; celebrate: boolean }) {
+  const done = Math.min(cleared, STAR_AFTER_LEVELS);
+  const left = STAR_AFTER_LEVELS - done;
+  const label = left === 0 ? "Звезда твоя." : levelsLeftLabel(left);
+  return (
+    <div className="star-progress">
+      {left > 0 ? <p className="star-goal">Пройди {STAR_AFTER_LEVELS} уровня и получи звезду.</p> : null}
+      <div
+        className="star-track"
+        role="meter"
+        aria-valuemin={0}
+        aria-valuemax={STAR_AFTER_LEVELS}
+        aria-valuenow={done}
+        aria-label={celebrate ? "Ура! Ты добрался до звезды!" : label}
+      >
+        <div className="star-track-fill" style={{ width: `${(done / STAR_AFTER_LEVELS) * 100}%` }} />
+      </div>
+      {celebrate ? null : <p className="star-left">{label}</p>}
+    </div>
+  );
+}
+
 function levelPraise(correct: number, total: number): { text: string; mood: KometkaMood; alt: string } {
   if (total > 0 && correct === total) {
     return { text: "Все ответы верные. Кометка аплодирует.", mood: "celebrating", alt: "Кометка празднует" };
@@ -52,7 +84,15 @@ export function BatchQuiz({ group, subject, data }: { group: Group; subject: Sub
     return { ...drawn, step: 0, pick: null, phase: "ask", levelCorrect: 0, correct: 0, answered: 0 };
   });
   const started = useRef(false);
+  const levelsKey = quizLevelsKey(group.id, subject.id, quiz.id);
+  const [cleared, setCleared] = useState(0);
+  const [justStar, setJustStar] = useState(false);
   const { batch, step, pick, phase, levelCorrect, correct, answered } = state;
+  const earned = hasQuizStar(cleared);
+
+  useEffect(() => {
+    setCleared(readQuizLevels(levelsKey));
+  }, [levelsKey]);
 
   useEffect(() => {
     if (phase !== "ask") return;
@@ -120,13 +160,14 @@ export function BatchQuiz({ group, subject, data }: { group: Group; subject: Sub
   const praise = levelPraise(levelCorrect, batch.length);
 
   const path = paths.quiz(group, subject, quiz.id);
+  const quizName = quizDisplayTitle(quiz.title, quiz.source);
   const crumbs = [
     { name: "Главная", path: paths.home() },
     { name: group.name, path: paths.group(group) },
     { name: subject.name, path: paths.subject(group, subject) },
-    { name: quiz.title, path },
+    { name: quizName, path },
   ];
-  const description = `Тест «${quiz.title}» для ${group.label} класса. По ${size} вопросов, потом результат.`;
+  const description = `Тест ${quizName}, для ${group.label} класса. По ${size} вопросов, потом результат.`;
 
   const choose = (option: number) => {
     if (pick != null || !question) return;
@@ -148,6 +189,9 @@ export function BatchQuiz({ group, subject, data }: { group: Group; subject: Sub
     if (pick == null) return;
     if (last) {
       const percent = batch.length ? Math.round((levelCorrect / batch.length) * 100) : 0;
+      const nextCount = addQuizLevel(levelsKey);
+      setCleared(nextCount);
+      setJustStar(nextCount === STAR_AFTER_LEVELS);
       reachGoal("quiz_finish", { quiz: quiz.id, score: percent });
     }
     setState((current) => {
@@ -157,6 +201,7 @@ export function BatchQuiz({ group, subject, data }: { group: Group; subject: Sub
   };
 
   const more = () => {
+    setJustStar(false);
     setState((current) => {
       const drawn = drawBatch(current.deck, pool, size);
       return { ...current, ...drawn, step: 0, pick: null, phase: "ask", levelCorrect: 0 };
@@ -166,22 +211,27 @@ export function BatchQuiz({ group, subject, data }: { group: Group; subject: Sub
   if (phase === "result") {
     return (
       <div className="container page">
-        <Seo title={`${quiz.title}, ${group.name}`} description={description} path={path} crumbs={crumbs} />
+        <Seo title={`${quizName}, ${group.name}`} description={description} path={path} crumbs={crumbs} />
         <Crumbs items={crumbs} />
         <header className="page-head">
-          <h1>{quiz.title}</h1>
+          <h1 className="quiz-title">
+            {quizName}
+            {earned ? <QuizStar label="Звезда за четыре уровня" /> : null}
+          </h1>
           <p className="lead">Уровень пройден.</p>
         </header>
         <div className="quiz-result">
           <div className="quiz-result-art">
-            <Kometka width={180} mood={praise.mood} alt={praise.alt} />
+            {justStar ? <QuizStar prize label="Звезда" /> : null}
+            <Kometka width={180} mood={justStar ? "celebrating" : praise.mood} alt={justStar ? "Кометка празднует" : praise.alt} />
           </div>
           <div>
             <p className="quiz-score">
               {levelCorrect} из {batch.length}
             </p>
-            <p>{praise.text}</p>
+            <p className={justStar ? "star-win" : undefined}>{justStar ? "Ура! Ты добрался до звезды!" : praise.text}</p>
             <p className="quiz-hint">Всего верно {correct} из {answered}.</p>
+            <StarProgress cleared={cleared} celebrate={justStar} />
             <div className="btn-row">
               <button type="button" className="btn" onClick={more}>
                 Ещё
@@ -198,12 +248,15 @@ export function BatchQuiz({ group, subject, data }: { group: Group; subject: Sub
 
   return (
     <div className="container page quiz-sheet">
-      <Seo title={`${quiz.title}, ${group.name}`} description={description} path={path} crumbs={crumbs} />
+      <Seo title={`${quizName}, ${group.name}`} description={description} path={path} crumbs={crumbs} />
       <Crumbs items={crumbs} />
-      <header className="page-head">
-        <h1>{quiz.title}</h1>
-        <p className="lead">Один вопрос и четыре ответа. После {size} вопросов Кометка покажет результат.</p>
-      </header>
+        <header className="page-head">
+          <h1 className="quiz-title">
+            {quizName}
+            {earned ? <QuizStar label="Звезда за четыре уровня" /> : null}
+          </h1>
+          <p className="lead">Один вопрос и четыре ответа. После {size} вопросов Кометка покажет результат.</p>
+        </header>
       <div className="quiz">
         <div className="quiz-progress">
           <Link className="quiz-back" to={paths.subject(group, subject)}>
@@ -212,6 +265,7 @@ export function BatchQuiz({ group, subject, data }: { group: Group; subject: Sub
           <span>
             {step + 1} из {batch.length}
           </span>
+          {earned ? <QuizStar label="Звезда за четыре уровня" /> : null}
           <div className="quiz-progress-track" aria-hidden="true">
             <div className="quiz-progress-fill" style={{ width: `${((step + 1) / batch.length) * 100}%` }} />
           </div>

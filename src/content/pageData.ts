@@ -9,7 +9,12 @@ export function summaryKey(group: Group, subject: Subject) {
 }
 
 export type TopicListItem = { id: string; title: string; summary?: string; quizIds: string[] };
-export type QuizListItem = { id: string; title: string; questions: number; batch?: number };
+export type QuizListItem = { id: string; title: string; source?: string; questions: number; batch?: number };
+
+export function quizDisplayTitle(title: string, source?: string): string {
+  if (!source || source === "manual") return title;
+  return `«${title}», ${source}`;
+}
 
 export type SubjectPageData = {
   topics: TopicListItem[];

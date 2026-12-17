@@ -1,7 +1,9 @@
+import { useEffect, useState } from "react";
 import { Link, useLoaderData, useParams } from "react-router-dom";
 import { findGroup, findSubject, findTrainer } from "../../content/catalog";
-import type { SubjectPageData } from "../../content/pageData";
+import { quizDisplayTitle, type SubjectPageData } from "../../content/pageData";
 import { paths } from "../../content/paths";
+import { hasQuizStar, quizLevelsKey, readQuizLevels } from "../../content/quizLevels";
 import { Crumbs } from "../components/Crumbs";
 import { Constellation } from "../components/Sky";
 import { SubjectBadge } from "../components/SubjectBadge";
@@ -15,6 +17,13 @@ export function Component() {
   const group = findGroup(groupSlug);
   const subject = findSubject(group, subjectSlug);
   const data = useLoaderData() as SubjectPageData | null;
+  const quizIds = data?.quizzes.map((quiz) => quiz.id).join("\n") ?? "";
+  const [starred, setStarred] = useState<string[]>([]);
+  useEffect(() => {
+    if (!group || !subject) return;
+    const ids = quizIds ? quizIds.split("\n") : [];
+    setStarred(ids.filter((id) => hasQuizStar(readQuizLevels(quizLevelsKey(group.id, subject.id, id)))));
+  }, [group, subject, quizIds]);
   if (!group || !subject || !data) return <NotFound />;
 
   const isClass = group.kind === "class";
@@ -107,7 +116,10 @@ export function Component() {
               {data.quizzes.map((q) => (
                 <li key={q.id}>
                   <Link className="row-link" to={paths.quiz(group, subject, q.id)}>
-                    {q.title}
+                    <span className="row-link-name">
+                      {quizDisplayTitle(q.title, q.source)}
+                      {starred.includes(q.id) ? <span className="quiz-star" role="img" aria-label="Звезда" /> : null}
+                    </span>
                     <span className="row-link-meta">
                       {q.batch
                         ? `по ${q.batch} ${plural(q.batch, "вопрос", "вопроса", "вопросов")}`

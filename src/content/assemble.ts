@@ -6,6 +6,7 @@ function quizListItem(q: Quiz): QuizListItem {
   return {
     id: q.id,
     title: q.title,
+    source: q.source,
     questions: q.questions.length,
     batch: q.flow === "batch" ? (q.batchSize ?? 10) : undefined,
   };
