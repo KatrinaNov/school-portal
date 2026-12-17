@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { reachGoal } from "../../analytics";
 import type { Group, Subject } from "../../content/catalog";
 import type { QuizPageData } from "../../content/pageData";
@@ -52,6 +53,68 @@ export function BatchQuiz({ group, subject, data }: { group: Group; subject: Sub
   });
   const started = useRef(false);
   const { batch, step, pick, phase, levelCorrect, correct, answered } = state;
+
+  useEffect(() => {
+    if (phase !== "ask") return;
+    const mq = window.matchMedia("(max-width: 860px)");
+    const root = document.documentElement;
+    let locked = false;
+    let scrollY = 0;
+
+    const clearSheet = () => {
+      root.style.removeProperty("--quiz-sheet-top");
+      root.style.removeProperty("--quiz-sheet-height");
+    };
+
+    const unlock = () => {
+      if (!locked) return;
+      document.body.style.position = "";
+      document.body.style.top = "";
+      document.body.style.left = "";
+      document.body.style.right = "";
+      document.body.style.width = "";
+      window.scrollTo(0, scrollY);
+      locked = false;
+      clearSheet();
+    };
+
+    const applyViewport = () => {
+      if (!mq.matches) return;
+      const viewport = window.visualViewport;
+      const height = viewport?.height ?? window.innerHeight;
+      const top = viewport?.offsetTop ?? 0;
+      root.style.setProperty("--quiz-sheet-top", `${top}px`);
+      root.style.setProperty("--quiz-sheet-height", `${height}px`);
+    };
+
+    const sync = () => {
+      if (!mq.matches) {
+        unlock();
+        return;
+      }
+      if (!locked) {
+        scrollY = window.scrollY;
+        document.body.style.position = "fixed";
+        document.body.style.top = `-${scrollY}px`;
+        document.body.style.left = "0";
+        document.body.style.right = "0";
+        document.body.style.width = "100%";
+        locked = true;
+      }
+      applyViewport();
+    };
+
+    sync();
+    mq.addEventListener("change", sync);
+    window.visualViewport?.addEventListener("resize", applyViewport);
+    window.visualViewport?.addEventListener("scroll", applyViewport);
+    return () => {
+      unlock();
+      mq.removeEventListener("change", sync);
+      window.visualViewport?.removeEventListener("resize", applyViewport);
+      window.visualViewport?.removeEventListener("scroll", applyViewport);
+    };
+  }, [phase]);
   const question = batch[step];
   const last = step >= batch.length - 1;
   const praise = levelPraise(levelCorrect, batch.length);
@@ -134,7 +197,7 @@ export function BatchQuiz({ group, subject, data }: { group: Group; subject: Sub
   const options = Array.isArray(question.a) ? question.a : [];
 
   return (
-    <div className="container page">
+    <div className="container page quiz-sheet">
       <Seo title={`${quiz.title}, ${group.name}`} description={description} path={path} crumbs={crumbs} />
       <Crumbs items={crumbs} />
       <header className="page-head">
@@ -143,6 +206,9 @@ export function BatchQuiz({ group, subject, data }: { group: Group; subject: Sub
       </header>
       <div className="quiz">
         <div className="quiz-progress">
+          <Link className="quiz-back" to={paths.subject(group, subject)}>
+            К предмету
+          </Link>
           <span>
             {step + 1} из {batch.length}
           </span>
@@ -184,7 +250,8 @@ export function BatchQuiz({ group, subject, data }: { group: Group; subject: Sub
           </div>
           {pick != null ? (
             <p className={pick === question.c ? "quiz-feedback quiz-feedback--ok" : "quiz-feedback quiz-feedback--bad"} role="status">
-              {pick === question.c ? "Верно" : `Пока не то. Нужно: ${optionText(options[question.c])}`}
+              {pick === question.c ? "Верно" : "Пока не то."}
+              {pick === question.c ? null : <span className="quiz-feedback-need"> Нужно: {optionText(options[question.c])}</span>}
             </p>
           ) : null}
           <div className="quiz-nav">
