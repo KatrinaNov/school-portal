@@ -24,7 +24,7 @@ export function Component() {
   const hasContent = groupHasContent(group);
   const isClass = group.kind === "class";
   const subjects = openSubjects(group);
-  const hasLessons = readySubjects(group).length > 0;
+  const hasLessons = readySubjects(group).some((subject) => !subject.quizzesOnly);
   const trainerIds = [...new Set(subjects.flatMap((s) => s.trainers ?? []))] as TrainerId[];
   const trainers = trainerIds.map(findTrainer).filter((t) => t.status === "ready");
   const subjectNames = subjects.map((s) => s.name.toLowerCase()).join(", ");
@@ -49,7 +49,7 @@ export function Component() {
             ? hasLessons
               ? "Выбери предмет: внутри темы с конспектом и тесты для проверки."
               : hasContent
-                ? "Выбери предмет и открой тренажёр."
+                ? "Выбери предмет."
                 : "Материалы для этого класса готовятся. Скоро здесь появятся темы и тесты."
             : "Тесты не по школьной программе, а просто для интереса."}
         </p>

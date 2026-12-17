@@ -56,6 +56,7 @@ export type QuizQuestion =
       a: Array<string | { text: string }>;
       c: number;
       image?: string;
+      lead?: boolean;
     }
   | {
       type: "multiple_choice";
@@ -90,6 +91,9 @@ export type Quiz = {
   title: string;
   source?: string;
   difficulty?: string;
+  /** batch: a screen of batchSize questions, then another, repeating the pool. */
+  flow?: "batch";
+  batchSize?: number;
   questions: QuizQuestion[];
 };
 

@@ -1,0 +1,199 @@
+import { useRef, useState } from "react";
+import { reachGoal } from "../../analytics";
+import type { Group, Subject } from "../../content/catalog";
+import type { QuizPageData } from "../../content/pageData";
+import { paths } from "../../content/paths";
+import { drawBatch, openingDeck } from "../../content/quizBatch";
+import { optionText } from "../../content/quizCheck";
+import type { QuizQuestion } from "../../content/types";
+import { Kometka, type KometkaMood } from "../components/Kometka";
+import { Crumbs } from "../components/Crumbs";
+import { Seo } from "../seo/Seo";
+
+const LETTERS = "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩ";
+
+type Choice = Extract<QuizQuestion, { type: "choice" }>;
+
+function isChoice(question: QuizQuestion): question is Choice {
+  return question.type === "choice" && Array.isArray(question.a) && typeof question.c === "number";
+}
+
+type Round = {
+  batch: Choice[];
+  deck: Choice[];
+  step: number;
+  pick: number | null;
+  phase: "ask" | "result";
+  levelCorrect: number;
+  correct: number;
+  answered: number;
+};
+
+function levelPraise(correct: number, total: number): { text: string; mood: KometkaMood; alt: string } {
+  if (total > 0 && correct === total) {
+    return { text: "Все ответы верные. Кометка аплодирует.", mood: "celebrating", alt: "Кометка празднует" };
+  }
+  if (correct >= total - 3) {
+    return { text: "Почти всё верно. Кометка рада.", mood: "celebrating", alt: "Кометка празднует" };
+  }
+  if (correct * 2 >= total) {
+    return { text: "Хороший заход. Можно идти дальше.", mood: "encouraging", alt: "Кометка подбадривает" };
+  }
+  return { text: "Есть над чем подумать. Кометка рядом.", mood: "thinking", alt: "Кометка думает" };
+}
+
+export function BatchQuiz({ group, subject, data }: { group: Group; subject: Subject; data: QuizPageData }) {
+  const quiz = data.quiz;
+  const pool = quiz.questions.filter(isChoice);
+  const size = quiz.batchSize && quiz.batchSize > 0 ? quiz.batchSize : 15;
+  const [state, setState] = useState<Round>(() => {
+    const drawn = drawBatch(openingDeck(pool), pool, size);
+    return { ...drawn, step: 0, pick: null, phase: "ask", levelCorrect: 0, correct: 0, answered: 0 };
+  });
+  const started = useRef(false);
+  const { batch, step, pick, phase, levelCorrect, correct, answered } = state;
+  const question = batch[step];
+  const last = step >= batch.length - 1;
+  const praise = levelPraise(levelCorrect, batch.length);
+
+  const path = paths.quiz(group, subject, quiz.id);
+  const crumbs = [
+    { name: "Главная", path: paths.home() },
+    { name: group.name, path: paths.group(group) },
+    { name: subject.name, path: paths.subject(group, subject) },
+    { name: quiz.title, path },
+  ];
+  const description = `Тест «${quiz.title}» для ${group.label} класса. По ${size} вопросов, потом результат.`;
+
+  const choose = (option: number) => {
+    if (pick != null || !question) return;
+    if (!started.current) {
+      started.current = true;
+      reachGoal("quiz_start", { quiz: quiz.id });
+    }
+    const ok = option === question.c;
+    setState((current) => ({
+      ...current,
+      pick: option,
+      levelCorrect: current.levelCorrect + (ok ? 1 : 0),
+      correct: current.correct + (ok ? 1 : 0),
+      answered: current.answered + 1,
+    }));
+  };
+
+  const next = () => {
+    if (pick == null) return;
+    if (last) {
+      const percent = batch.length ? Math.round((levelCorrect / batch.length) * 100) : 0;
+      reachGoal("quiz_finish", { quiz: quiz.id, score: percent });
+    }
+    setState((current) => {
+      if (current.step < current.batch.length - 1) return { ...current, step: current.step + 1, pick: null };
+      return { ...current, phase: "result" };
+    });
+  };
+
+  const more = () => {
+    setState((current) => {
+      const drawn = drawBatch(current.deck, pool, size);
+      return { ...current, ...drawn, step: 0, pick: null, phase: "ask", levelCorrect: 0 };
+    });
+  };
+
+  if (phase === "result") {
+    return (
+      <div className="container page">
+        <Seo title={`${quiz.title}, ${group.name}`} description={description} path={path} crumbs={crumbs} />
+        <Crumbs items={crumbs} />
+        <header className="page-head">
+          <h1>{quiz.title}</h1>
+          <p className="lead">Уровень пройден.</p>
+        </header>
+        <div className="quiz-result">
+          <div className="quiz-result-art">
+            <Kometka width={180} mood={praise.mood} alt={praise.alt} />
+          </div>
+          <div>
+            <p className="quiz-score">
+              {levelCorrect} из {batch.length}
+            </p>
+            <p>{praise.text}</p>
+            <p className="quiz-hint">Всего верно {correct} из {answered}.</p>
+            <div className="btn-row">
+              <button type="button" className="btn" onClick={more}>
+                Ещё
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!question) return null;
+  const options = Array.isArray(question.a) ? question.a : [];
+
+  return (
+    <div className="container page">
+      <Seo title={`${quiz.title}, ${group.name}`} description={description} path={path} crumbs={crumbs} />
+      <Crumbs items={crumbs} />
+      <header className="page-head">
+        <h1>{quiz.title}</h1>
+        <p className="lead">Один вопрос и четыре ответа. После {size} вопросов Кометка покажет результат.</p>
+      </header>
+      <div className="quiz">
+        <div className="quiz-progress">
+          <span>
+            {step + 1} из {batch.length}
+          </span>
+          <div className="quiz-progress-track" aria-hidden="true">
+            <div className="quiz-progress-fill" style={{ width: `${((step + 1) / batch.length) * 100}%` }} />
+          </div>
+        </div>
+        <p className="quiz-hint">
+          {step === 0 && pick == null
+            ? "В этом уровне пока нет ответов."
+            : `В этом уровне верно ${levelCorrect} из ${step + (pick == null ? 0 : 1)}.`}
+        </p>
+        <div className="quiz-card">
+          <h2 className="quiz-question" id="batch-q">
+            {question.q}
+          </h2>
+          <div className="answers" role="group" aria-labelledby="batch-q">
+            {options.map((option, optionIndex) => {
+              const chosen = pick === optionIndex;
+              const right = pick != null && optionIndex === question.c;
+              const wrong = chosen && !right;
+              const className = ["answer", right ? "answer--right" : "", wrong ? "answer--wrong" : ""].filter(Boolean).join(" ");
+              return (
+                <button
+                  key={optionIndex}
+                  type="button"
+                  className={className}
+                  aria-pressed={chosen}
+                  disabled={pick != null}
+                  onClick={() => choose(optionIndex)}
+                >
+                  <span className="answer-mark" aria-hidden="true">
+                    {LETTERS[optionIndex] ?? optionIndex + 1}
+                  </span>
+                  {optionText(option)}
+                </button>
+              );
+            })}
+          </div>
+          {pick != null ? (
+            <p className={pick === question.c ? "quiz-feedback quiz-feedback--ok" : "quiz-feedback quiz-feedback--bad"} role="status">
+              {pick === question.c ? "Верно" : `Пока не то. Нужно: ${optionText(options[question.c])}`}
+            </p>
+          ) : null}
+          <div className="quiz-nav">
+            <button type="button" className="btn" onClick={next} disabled={pick == null}>
+              {last ? "Результат" : "Дальше"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

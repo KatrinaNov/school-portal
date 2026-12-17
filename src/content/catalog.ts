@@ -5,6 +5,7 @@ export type SubjectIcon =
   | "algebra"
   | "geometry"
   | "russian"
+  | "literature"
   | "belarusian"
   | "english"
   | "history"
@@ -76,6 +77,14 @@ export const GROUPS: Group[] = [
     nameInTitle: "3 класс",
     subjects: [
       { id: "math", slug: "matematika", name: "Математика", icon: "math", status: "soon", trainers: ["multiplication"] },
+      {
+        id: "literature",
+        slug: "russkaya-literatura",
+        name: "Русская литература",
+        icon: "literature",
+        status: "ready",
+        quizzesOnly: true,
+      },
       { id: "russian", slug: "russkij-yazyk", name: "Русский язык", icon: "russian", status: "soon" },
       { id: "english", slug: "anglijskij-yazyk", name: "Английский язык", icon: "english", status: "soon" },
       { id: "world", slug: "chelovek-i-mir", name: "Человек и мир", icon: "world", status: "soon" },

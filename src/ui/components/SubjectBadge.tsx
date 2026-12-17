@@ -5,6 +5,7 @@ const GLYPH: Record<SubjectIcon, string> = {
   algebra: "x²",
   geometry: "△",
   russian: "Аа",
+  literature: "Лит",
   belarusian: "Ўў",
   english: "Ab",
   history: "XV",

@@ -9,7 +9,7 @@ export function summaryKey(group: Group, subject: Subject) {
 }
 
 export type TopicListItem = { id: string; title: string; summary?: string; quizIds: string[] };
-export type QuizListItem = { id: string; title: string; questions: number };
+export type QuizListItem = { id: string; title: string; questions: number; batch?: number };
 
 export type SubjectPageData = {
   topics: TopicListItem[];

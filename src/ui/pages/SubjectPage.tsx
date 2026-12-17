@@ -109,7 +109,9 @@ export function Component() {
                   <Link className="row-link" to={paths.quiz(group, subject, q.id)}>
                     {q.title}
                     <span className="row-link-meta">
-                      {q.questions} {plural(q.questions, "вопрос", "вопроса", "вопросов")}
+                      {q.batch
+                        ? `по ${q.batch} ${plural(q.batch, "вопрос", "вопроса", "вопросов")}`
+                        : `${q.questions} ${plural(q.questions, "вопрос", "вопроса", "вопросов")}`}
                     </span>
                   </Link>
                 </li>

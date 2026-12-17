@@ -22,6 +22,7 @@ import { Kometka } from "../components/Kometka";
 import { Comet } from "../components/Sky";
 import { plural } from "../format";
 import { Seo } from "../seo/Seo";
+import { BatchQuiz } from "./BatchQuiz";
 import { Component as NotFound } from "./NotFoundPage";
 
 const LETTERS = "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩ";
@@ -57,6 +58,7 @@ export function Component() {
   const subject = findSubject(group, subjectSlug);
   const data = useLoaderData() as QuizPageData | null;
   if (!group || !subject || !data) return <NotFound />;
+  if (data.quiz.flow === "batch") return <BatchQuiz group={group} subject={subject} data={data} />;
   return <QuizTake groupId={group.id} subjectId={subject.id} groupSlug={group.slug} subjectSlug={subject.slug} data={data} />;
 }
 

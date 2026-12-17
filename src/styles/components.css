@@ -254,9 +254,14 @@ a.card:hover {
 }
 
 .subject-badge[data-kind="russian"],
+.subject-badge[data-kind="literature"],
 .subject-badge[data-kind="belarusian"] {
   --badge: var(--subj-lang);
   --badge-soft: var(--subj-lang-soft);
+}
+
+.subject-badge[data-kind="literature"] {
+  font-size: 0.8rem;
 }
 
 .subject-badge[data-kind="english"] {

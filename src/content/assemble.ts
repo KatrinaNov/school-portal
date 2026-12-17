@@ -3,7 +3,12 @@ import type { QuizListItem, QuizPageData, SubjectPageData, SubjectSummary, Topic
 import type { Paragraph, Quiz, SubjectContent } from "./types";
 
 function quizListItem(q: Quiz): QuizListItem {
-  return { id: q.id, title: q.title, questions: q.questions.length };
+  return {
+    id: q.id,
+    title: q.title,
+    questions: q.questions.length,
+    batch: q.flow === "batch" ? (q.batchSize ?? 10) : undefined,
+  };
 }
 
 export function buildSummary(subject: Subject, content: SubjectContent): SubjectSummary {
