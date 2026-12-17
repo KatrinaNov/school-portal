@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { CLASS_GROUPS, GROUPS } from "../../content/catalog";
+import { CLASS_GROUPS, GROUPS, groupHasContent } from "../../content/catalog";
 import { paths } from "../../content/paths";
 import { assetUrl } from "../../core/site";
 import { ThemeToggle } from "./ThemeToggle";
@@ -78,7 +78,7 @@ export function Header() {
               <div id={panelId} className="nav-classes-panel">
                 <p>Выбери класс</p>
                 <ul className="nav-classes-list">
-                  {CLASS_GROUPS.map((g) => (
+                  {CLASS_GROUPS.filter(groupHasContent).map((g) => (
                     <li key={g.id}>
                       <NavLink to={paths.group(g)} className="chip">
                         {g.name}

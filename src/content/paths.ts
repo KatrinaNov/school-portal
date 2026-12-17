@@ -8,6 +8,8 @@ export const paths = {
   quiz: (g: Group, s: Subject, quizId: string) => `/${g.slug}/${s.slug}/testy/${encodeURIComponent(quizId)}/`,
   trainers: () => "/trenazhery/",
   trainer: (t: Trainer) => `/trenazhery/${t.slug}/`,
+  trainerFor: (g: Group, t: Trainer) =>
+    t.id === "english-words" && g.kind === "class" ? `/trenazhery/anglijskie-slova/${g.slug}/` : `/trenazhery/${t.slug}/`,
   englishGrade: (gradeSlug: string) => `/trenazhery/anglijskie-slova/${gradeSlug}/`,
   about: () => "/o-proekte/",
   privacy: () => "/politika-konfidencialnosti/",

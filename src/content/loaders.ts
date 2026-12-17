@@ -1,6 +1,6 @@
 import path from "node:path";
 import { buildQuizPage, buildSubjectPage, buildSummary, buildTopicPage } from "./assemble";
-import { GROUPS, findGroup, findSubject, readySubjects, type Group, type Subject } from "./catalog";
+import { GROUPS, findGroup, findSubject, openSubjects, readySubjects, readyTrainers, type Group, type Subject } from "./catalog";
 import {
   summaryKey,
   type ImageSize,
@@ -41,10 +41,12 @@ function resolve(groupSlug?: string, subjectSlug?: string) {
 }
 
 export async function subjectPageData(groupSlug?: string, subjectSlug?: string): Promise<SubjectPageData | null> {
-  const r = resolve(groupSlug, subjectSlug);
-  if (!r) return null;
-  const content = await loadContent(r.group, r.subject);
-  return content ? buildSubjectPage(r.subject, content) : null;
+  const group = findGroup(groupSlug);
+  const subject = findSubject(group, subjectSlug);
+  if (!group || !subject || !openSubjects(group).includes(subject)) return null;
+  const content = await loadContent(group, subject);
+  if (content) return buildSubjectPage(subject, content);
+  return readyTrainers(subject).length > 0 ? { topics: [], quizzes: [] } : null;
 }
 
 async function readImageSizes(group: Group, subject: Subject, topic: Paragraph): Promise<Record<string, ImageSize>> {
@@ -94,7 +96,7 @@ export async function quizPageData(
 }
 
 export async function subjectStaticPaths(): Promise<string[]> {
-  return GROUPS.flatMap((g) => readySubjects(g).map((s) => paths.subject(g, s)));
+  return GROUPS.flatMap((g) => openSubjects(g).map((s) => paths.subject(g, s)));
 }
 
 export async function topicStaticPaths(): Promise<string[]> {

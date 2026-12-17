@@ -22,10 +22,13 @@ export function Component() {
   const quizTitle = new Map(data.quizzes.map((q) => [q.id, q.title]));
   const trainers = (subject.trainers ?? []).map(findTrainer).filter((t) => t.status === "ready");
   const counts = summaryText({ topics: data.topics.length, quizzes: data.quizzes.length });
+  const trainerNames = trainers.map((t) => t.name).join(", ");
+  const lead = counts || trainerNames;
 
-  const description = isClass
-    ? `${subject.name} для ${group.label} класса онлайн: ${counts}. Читай тему и сразу проверяй себя.`
-    : `${subject.name}: ${counts}. Тесты для интереса.`;
+  const place = isClass ? `${subject.name} для ${group.label} класса` : subject.name;
+  const description = counts
+    ? `${place} онлайн: ${counts}. Читай тему и сразу проверяй себя.`
+    : `${place}: ${trainerNames}.`;
   const crumbs = [
     { name: "Главная", path: paths.home() },
     { name: group.name, path: paths.group(group) },
@@ -40,7 +43,7 @@ export function Component() {
         <SubjectBadge icon={subject.icon} />
         <div>
           <h1>{heading}</h1>
-          <p className="lead">{counts}</p>
+          <p className="lead">{lead}</p>
         </div>
       </header>
 
@@ -50,7 +53,7 @@ export function Component() {
           <ul className="row-list">
             {trainers.map((t) => (
               <li key={t.id}>
-                <Link className="row-link" to={paths.trainer(t)}>
+                <Link className="row-link" to={paths.trainerFor(group, t)}>
                   {t.name}
                   <span className="row-link-meta">{t.description}</span>
                 </Link>
@@ -92,27 +95,29 @@ export function Component() {
         </section>
       ) : null}
 
-      <section className="section" aria-labelledby="subject-quizzes">
-        <h2 id="subject-quizzes">Тесты</h2>
-        {data.quizzes.length === 0 ? (
-          <div className="state">
-            <p>Тестов по этому предмету пока нет. Загляни позже или открой темы выше.</p>
-          </div>
-        ) : (
-          <ul className="row-list">
-            {data.quizzes.map((q) => (
-              <li key={q.id}>
-                <Link className="row-link" to={paths.quiz(group, subject, q.id)}>
-                  {q.title}
-                  <span className="row-link-meta">
-                    {q.questions} {plural(q.questions, "вопрос", "вопроса", "вопросов")}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {data.topics.length > 0 || data.quizzes.length > 0 ? (
+        <section className="section" aria-labelledby="subject-quizzes">
+          <h2 id="subject-quizzes">Тесты</h2>
+          {data.quizzes.length === 0 ? (
+            <div className="state">
+              <p>Тестов по этому предмету пока нет. Загляни позже или открой темы выше.</p>
+            </div>
+          ) : (
+            <ul className="row-list">
+              {data.quizzes.map((q) => (
+                <li key={q.id}>
+                  <Link className="row-link" to={paths.quiz(group, subject, q.id)}>
+                    {q.title}
+                    <span className="row-link-meta">
+                      {q.questions} {plural(q.questions, "вопрос", "вопроса", "вопросов")}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
     </div>
   );
 }

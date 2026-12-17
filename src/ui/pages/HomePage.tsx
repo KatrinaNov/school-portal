@@ -13,12 +13,12 @@ import { Seo } from "../seo/Seo";
 const forAll = GROUPS.find((g) => g.kind === "collection")!;
 
 function SubjectTabs({ summaries }: { summaries: SummariesData["summaries"] }) {
-  const initial = CLASS_GROUPS.findIndex(groupHasContent);
-  const [active, setActive] = useState(Math.max(0, initial));
+  const classes = CLASS_GROUPS.filter(groupHasContent);
+  const [active, setActive] = useState(0);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const last = CLASS_GROUPS.length - 1;
+    const last = classes.length - 1;
     let next = active;
     if (e.key === "ArrowRight") next = active === last ? 0 : active + 1;
     else if (e.key === "ArrowLeft") next = active === 0 ? last : active - 1;
@@ -33,7 +33,7 @@ function SubjectTabs({ summaries }: { summaries: SummariesData["summaries"] }) {
   return (
     <>
       <div className="tabs-list" role="tablist" aria-label="Классы">
-        {CLASS_GROUPS.map((g, i) => (
+        {classes.map((g, i) => (
           <button
             key={g.id}
             ref={(el) => {
@@ -53,7 +53,7 @@ function SubjectTabs({ summaries }: { summaries: SummariesData["summaries"] }) {
           </button>
         ))}
       </div>
-      {CLASS_GROUPS.map((g, i) => (
+      {classes.map((g, i) => (
         <div
           key={g.id}
           role="tabpanel"
@@ -121,7 +121,7 @@ export function Component() {
               Какой у тебя класс?
             </p>
             <ul className="hero-picker" aria-labelledby="hero-picker-label">
-              {CLASS_GROUPS.map((g) => (
+              {CLASS_GROUPS.filter(groupHasContent).map((g) => (
                 <li key={g.id}>
                   <Link className="chip" to={paths.group(g)} aria-label={g.name}>
                     {g.label}

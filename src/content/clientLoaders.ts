@@ -1,4 +1,4 @@
-import { GROUPS, findGroup, findSubject, readySubjects, type Group, type Subject } from "./catalog";
+import { GROUPS, findGroup, findSubject, openSubjects, readySubjects, readyTrainers, type Group, type Subject } from "./catalog";
 import { buildQuizPage, buildSubjectPage, buildSummary, buildTopicPage } from "./assemble";
 import { summaryKey, type QuizPageData, type SubjectPageData, type SummariesData, type TopicPageData } from "./pageData";
 import type { SubjectContent } from "./types";
@@ -37,10 +37,12 @@ export async function summariesData(): Promise<SummariesData> {
 }
 
 export async function subjectPageData(groupSlug?: string, subjectSlug?: string): Promise<SubjectPageData | null> {
-  const r = resolve(groupSlug, subjectSlug);
-  if (!r) return null;
-  const content = await loadContent(r.group, r.subject);
-  return content ? buildSubjectPage(r.subject, content) : null;
+  const group = findGroup(groupSlug);
+  const subject = findSubject(group, subjectSlug);
+  if (!group || !subject || !openSubjects(group).includes(subject)) return null;
+  const content = await loadContent(group, subject);
+  if (content) return buildSubjectPage(subject, content);
+  return readyTrainers(subject).length > 0 ? { topics: [], quizzes: [] } : null;
 }
 
 export async function topicPageData(

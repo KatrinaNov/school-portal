@@ -165,6 +165,19 @@ export function readySubjects(group: Group): Subject[] {
   return group.subjects.filter((s) => s.status === "ready");
 }
 
+export function readyTrainers(subject: Subject): Trainer[] {
+  return (subject.trainers ?? []).map(findTrainer).filter((t) => t.status === "ready");
+}
+
+/** A subject is shown when it has topics and tests, or a working trainer. */
+export function subjectIsOpen(subject: Subject): boolean {
+  return subject.status === "ready" || readyTrainers(subject).length > 0;
+}
+
+export function openSubjects(group: Group): Subject[] {
+  return group.subjects.filter(subjectIsOpen);
+}
+
 export function groupHasContent(group: Group): boolean {
-  return readySubjects(group).length > 0;
+  return openSubjects(group).length > 0;
 }

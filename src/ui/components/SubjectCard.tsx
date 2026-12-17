@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import type { Group, Subject } from "../../content/catalog";
+import { readyTrainers, type Group, type Subject } from "../../content/catalog";
 import type { SubjectSummary } from "../../content/pageData";
 import { paths } from "../../content/paths";
 import { plural } from "../format";
@@ -21,26 +21,17 @@ type Props = {
 };
 
 export function SubjectCard({ group, subject, summary, headingLevel: H = "h3" }: Props) {
-  const body = (
-    <>
+  const trainers = readyTrainers(subject);
+  if (subject.status !== "ready" && trainers.length === 0) return null;
+  const meta =
+    subject.status === "ready" ? summaryText(summary) || "Открыть предмет" : trainers.map((trainer) => trainer.name).join(", ");
+  return (
+    <Link className="card subject-card" to={paths.subject(group, subject)}>
       <SubjectBadge icon={subject.icon} />
       <span>
         <H className="card-title">{subject.name}</H>
-        {subject.status === "ready" ? (
-          <span className="card-meta">{summaryText(summary) || "Открыть предмет"}</span>
-        ) : (
-          <span className="soon">Скоро</span>
-        )}
+        <span className="card-meta">{meta}</span>
       </span>
-    </>
-  );
-
-  if (subject.status !== "ready") {
-    return <div className="card card--muted subject-card">{body}</div>;
-  }
-  return (
-    <Link className="card subject-card" to={paths.subject(group, subject)}>
-      {body}
     </Link>
   );
 }

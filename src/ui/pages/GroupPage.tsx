@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link, useLoaderData, useParams } from "react-router-dom";
 import { reachGoal } from "../../analytics";
-import { findGroup, findTrainer, groupHasContent, type TrainerId } from "../../content/catalog";
+import { findGroup, findTrainer, groupHasContent, openSubjects, readySubjects, type TrainerId } from "../../content/catalog";
 import { summaryKey, type SummariesData } from "../../content/pageData";
 import { paths } from "../../content/paths";
 import { Crumbs } from "../components/Crumbs";
@@ -23,9 +23,11 @@ export function Component() {
   const summaries = data?.summaries ?? {};
   const hasContent = groupHasContent(group);
   const isClass = group.kind === "class";
-  const trainerIds = [...new Set(group.subjects.flatMap((s) => s.trainers ?? []))] as TrainerId[];
+  const subjects = openSubjects(group);
+  const hasLessons = readySubjects(group).length > 0;
+  const trainerIds = [...new Set(subjects.flatMap((s) => s.trainers ?? []))] as TrainerId[];
   const trainers = trainerIds.map(findTrainer).filter((t) => t.status === "ready");
-  const subjectNames = group.subjects.map((s) => s.name.toLowerCase()).join(", ");
+  const subjectNames = subjects.map((s) => s.name.toLowerCase()).join(", ");
 
   const title = isClass ? `${group.name}: темы и тесты онлайн` : "Тесты для всех";
   const description = isClass
@@ -44,20 +46,24 @@ export function Component() {
         <h1>{isClass ? `${group.name}` : "Для всех"}</h1>
         <p className="lead">
           {isClass
-            ? hasContent
+            ? hasLessons
               ? "Выбери предмет: внутри темы с конспектом и тесты для проверки."
-              : "Материалы для этого класса готовятся. Скоро здесь появятся темы и тесты."
+              : hasContent
+                ? "Выбери предмет и открой тренажёр."
+                : "Материалы для этого класса готовятся. Скоро здесь появятся темы и тесты."
             : "Тесты не по школьной программе, а просто для интереса."}
         </p>
       </header>
 
-      <section aria-label="Предметы">
-        <div className="grid">
-          {group.subjects.map((s) => (
-            <SubjectCard key={s.id} group={group} subject={s} summary={summaries[summaryKey(group, s)]} headingLevel="h2" />
-          ))}
-        </div>
-      </section>
+      {subjects.length > 0 ? (
+        <section aria-label="Предметы">
+          <div className="grid">
+            {subjects.map((s) => (
+              <SubjectCard key={s.id} group={group} subject={s} summary={summaries[summaryKey(group, s)]} headingLevel="h2" />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {trainers.length > 0 ? (
         <section className="section" aria-labelledby="group-trainers">
@@ -65,7 +71,7 @@ export function Component() {
           <ul className="row-list">
             {trainers.map((t) => (
               <li key={t.id}>
-                <Link className="row-link" to={paths.trainer(t)}>
+                <Link className="row-link" to={paths.trainerFor(group, t)}>
                   {t.name}
                   <span className="row-link-meta">{t.description}</span>
                 </Link>
