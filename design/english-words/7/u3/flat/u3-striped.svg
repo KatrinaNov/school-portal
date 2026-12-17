@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <clipPath id="swatch">
+      <path d="M17 29Q15 25 21 24l80-13q5-1 6 5l13 73c-13 10-23 23-38 26l-59 2q-6 0-7-6L9 37q-1-6 8-8Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#swatch)">
+    <rect x="6" y="9" width="116" height="110" rx="0" fill="#FFF0D5"/>
+    <g transform="rotate(-8 64 62)">
+      <rect x="-1" y="25" width="131" height="11" rx="0" fill="#3B5BDB"/>
+      <rect x="-1" y="47" width="131" height="11" rx="0" fill="#283D9D"/>
+      <rect x="-1" y="69" width="131" height="11" rx="0" fill="#3B5BDB"/>
+      <rect x="-1" y="91" width="131" height="11" rx="0" fill="#283D9D"/>
+      <rect x="-1" y="113" width="131" height="11" rx="0" fill="#3B5BDB"/>
+    </g>
+  </g>
+  <path d="M17 29Q15 25 21 24l80-13q5-1 6 5l13 73c-13 10-23 23-38 26l-59 2q-6 0-7-6L9 37q-1-6 8-8Z" fill="none" stroke="#FFC845" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M82 115c5-8 9-16 9-24 10 2 17 1 28-2-12 12-22 22-37 26Z" fill="#283D9D"/>
+  <path d="M84 113c6-11 7-16 7-22 9 2 16 1 26-1" fill="none" stroke="#FFC845" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

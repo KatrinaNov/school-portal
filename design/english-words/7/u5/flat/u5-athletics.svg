@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <path d="M16 91c15-25 34-48 61-61l29 8c-27 15-46 39-66 63Z" fill="#3B5BDB"/>
+  <path d="M40 101c21-26 39-48 66-63l9 8c-28 15-46 36-66 62Z" fill="#283D9D"/>
+  <path d="M26 94c19-25 37-45 61-59m-50 63c19-25 39-46 61-60" fill="none" stroke="#FFF0D5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M62 65l5-25 31 8-4 23-5 2 3-17-20-5-4 17Z" fill="#FFC845"/>
+  <g transform="translate(12 13) scale(0.67)">
+    <rect x="20" y="0" width="20" height="6" rx="2" fill="#1B2559"/>
+    <rect x="26" y="5" width="8" height="7" rx="1" fill="#283D9D"/>
+    <g transform="rotate(32 50 15)">
+      <rect x="46" y="8" width="8" height="12" rx="2" fill="#1B2559"/>
+    </g>
+    <circle cx="30" cy="38" r="28" fill="#3B5BDB"/>
+    <circle cx="30" cy="38" r="22" fill="#FFF0D5"/>
+    <path d="M30 23v15l10 6" fill="none" stroke="#1B2559" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="30" cy="38" r="3" fill="#FFC845"/>
+    <path d="M30 19v2m19 17h-2m-17 18v-2m-19-16h2" fill="none" stroke="#7086A8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

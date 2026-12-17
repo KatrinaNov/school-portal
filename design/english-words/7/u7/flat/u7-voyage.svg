@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g transform="translate(12 40) scale(1.05)">
+    <path d="M7 39h84l-13 22H23Z" fill="#3B5BDB"/>
+    <rect x="21" y="26" width="57" height="13" rx="2" fill="#FFF0D5"/>
+    <rect x="34" y="12" width="28" height="14" rx="2" fill="#3B5BDB"/>
+    <rect x="46" y="4" width="7" height="8" rx="1" fill="#1B2559"/>
+    <rect x="28" y="30" width="7" height="5" rx="1" fill="#283D9D"/>
+    <rect x="42" y="30" width="7" height="5" rx="1" fill="#283D9D"/>
+    <rect x="57" y="30" width="7" height="5" rx="1" fill="#283D9D"/>
+    <path d="M0 65q8-5 16 0t16 0 16 0 16 0 16 0 16 0" fill="none" stroke="#86A3F3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(15 102) scale(1)">
+    <path d="M0 7q8-7 16 0t16 0 16 0 16 0 16 0 16 0" fill="none" stroke="#86A3F3" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(87 19) scale(0.65)">
+    <path d="M12 0c2 6 5 10 12 12-7 2-10 5-12 12C10 17 7 14 0 12 7 10 10 6 12 0Z" fill="#FFC845"/>
+  </g>
+  <g transform="translate(12 18) scale(0.52)">
+    <path d="M12 32C-1 32-5 13 8 10c4-1 7 0 10 2C21 2 34-2 42 5c4 3 5 6 6 10 11-4 22 4 21 11-1 5-5 6-10 6Z" fill="#C5D8F7"/>
+  </g>
+</svg>
