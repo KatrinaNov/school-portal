@@ -223,6 +223,11 @@ a.card:hover {
   align-items: center;
   gap: var(--space-4);
   min-height: 92px;
+  min-width: 0;
+}
+
+.subject-card > span {
+  min-width: 0;
 }
 
 .subject-badge {
@@ -289,9 +294,10 @@ a.card:hover {
 
 .row-link {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-1) var(--space-4);
   min-height: 56px;
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--c-line);
@@ -308,7 +314,10 @@ a.card:hover {
 }
 
 .row-link-meta {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
   color: var(--c-ink-2);
   font-weight: 600;
   font-size: 0.9375rem;
