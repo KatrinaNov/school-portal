@@ -11,6 +11,7 @@
     "test:coverage": "node node_modules/jest/bin/jest.js --config jest.config.cjs --coverage",
     "typecheck": "tsc --noEmit",
     "optimize:images": "node scripts/optimize-images.mjs",
+    "optimize:redesign": "node scripts/optimize-redesign.mjs",
     "lint": "eslint .",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
@@ -33,7 +34,9 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@fontsource/inter": "^5.3.2",
     "@fontsource/nunito": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
     "@fontsource/unbounded": "^5.3.1",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",

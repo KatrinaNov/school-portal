@@ -26,10 +26,11 @@
   color: var(--c-on-header);
 }
 
-.logo img {
+.logo img,
+.logo > svg {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  flex: none;
 }
 
 .logo-text {
@@ -62,6 +63,9 @@
   color: var(--c-on-header);
   font-weight: 700;
   text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .nav-link:hover,
@@ -211,6 +215,7 @@
   display: inline-flex;
   min-height: var(--touch);
   align-items: center;
+  transition: color 0.2s ease;
 }
 
 .footer-links a:hover {

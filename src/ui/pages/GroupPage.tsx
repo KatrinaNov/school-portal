@@ -57,7 +57,7 @@ export function Component() {
 
       {subjects.length > 0 ? (
         <section aria-label="Предметы">
-          <div className="grid">
+          <div className="grid group-subjects">
             {subjects.map((s) => (
               <SubjectCard key={s.id} group={group} subject={s} summary={summaries[summaryKey(group, s)]} headingLevel="h2" />
             ))}

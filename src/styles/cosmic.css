@@ -1,0 +1,955 @@
+/* The home page follows one continuous sky, cloud and paper composition. */
+.cosmic-home {
+  --home-paper: #fff;
+  --home-ink: #1b2559;
+  --home-muted: #505b7b;
+  --home-sky: #17113e;
+  background: var(--home-paper);
+  color: var(--home-ink);
+}
+
+[data-theme="dark"] .cosmic-home {
+  --home-paper: #172045;
+  --home-ink: #eef1ff;
+  --home-muted: #bdc7ea;
+}
+
+body:has(.cosmic-home) .site-header {
+  background: rgba(13, 17, 29, 0.6);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+body:has(.cosmic-home) .logo > svg {
+  display: none;
+}
+
+body:has(.cosmic-home) .logo-text {
+  position: relative;
+  color: #f8edd3;
+  font-size: 1.35rem;
+  white-space: nowrap;
+}
+
+body:has(.cosmic-home) .logo-text span {
+  color: inherit;
+}
+
+/* The small gold star above the wordmark. */
+body:has(.cosmic-home) .logo-text::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  background: #ffd46b;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+
+body:has(.cosmic-home) .site-nav {
+  margin-right: auto;
+}
+
+body:has(.cosmic-home) .nav-link {
+  font-weight: 500;
+}
+
+/* The theme button sits in a round well; the hit area stays 44px. */
+body:has(.cosmic-home) .site-header .icon-btn:not(.menu-toggle) {
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0 16px, transparent 16.5px);
+  color: #f8edd3;
+}
+
+body:has(.cosmic-home) .site-header .icon-btn:not(.menu-toggle):hover {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.26) 0 16px, transparent 16.5px);
+}
+
+@media (max-width: 860px) {
+  body:has(.cosmic-home) .menu-toggle {
+    display: none;
+  }
+
+  body:has(.cosmic-home) .site-header-inner {
+    gap: 6px;
+    min-height: 52px;
+  }
+
+  body:has(.cosmic-home) .logo {
+    margin-right: 0;
+    flex: none;
+  }
+
+  body:has(.cosmic-home) .site-nav {
+    display: flex;
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    gap: 2px;
+    margin-inline: auto;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  body:has(.cosmic-home) .nav-link {
+    padding: 0 4px;
+    font-size: 0.68rem;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+
+  body:has(.cosmic-home) .logo-text {
+    font-size: 0.9rem;
+  }
+
+  body:has(.cosmic-home) .logo-text::after {
+    top: -7px;
+    width: 8px;
+    height: 8px;
+  }
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-constellation {
+  width: 42px;
+  height: 24px;
+  color: #d5dcff;
+}
+
+.cosmic-hero,
+.cosmic-trainers {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* First screen: one painted scene (space, Kometka, rocket, clouds), copy on the misty left side.
+   Negative margin pulls the hero behind the sticky header so the space bg shows through the blur. */
+.cosmic-hero {
+  --hero-ink: #151c3f;
+  background: #0f1333;
+  margin-top: calc(-1 * var(--header-h));
+}
+
+.cosmic-hero-bg {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Bottom-align so the whole cloud bank stays visible. */
+  object-position: 50% 100%;
+  pointer-events: none;
+}
+
+/* Layered mascot art: the rocket and Kometka are separate transparent cutouts
+   placed over the sky, so the hero stays compact at any viewport width. */
+.cosmic-hero-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.cosmic-hero-kometka {
+  position: absolute;
+  right: clamp(8px, 11vw, 170px);
+  /* Shifted down so the asteroid sinks a little into the clouds. */
+  bottom: -41px;
+  height: min(86%, 520px);
+  width: auto;
+  max-width: none;
+  /* Fade the asteroid base into the cloud bank (ends before the clipped edge). */
+  -webkit-mask-image: linear-gradient(180deg, #000 64%, transparent 89%);
+  mask-image: linear-gradient(180deg, #000 64%, transparent 89%);
+}
+
+/* Wider screens have room to pull the mascot 100px closer to the centre. */
+@media (min-width: 1200px) {
+  .cosmic-hero-kometka {
+    right: clamp(130px, calc(11vw + 100px), 270px);
+  }
+}
+
+.cosmic-hero-rocket {
+  position: absolute;
+  right: clamp(16px, 13vw, 230px);
+  top: 13%;
+  height: min(36%, 205px);
+  width: auto;
+  max-width: none;
+}
+
+/* The clouds run into the page colour, in both themes. */
+.cosmic-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 14%;
+  background: linear-gradient(transparent, var(--home-paper));
+  pointer-events: none;
+}
+
+.cosmic-hero-inner {
+  display: flex;
+  align-items: center;
+  min-height: clamp(420px, 46vw, 600px);
+  padding-block: calc(var(--header-h) + 24px) 56px;
+}
+
+.cosmic-hero-copy {
+  position: relative;
+  isolation: isolate;
+  color: var(--hero-ink);
+}
+
+/* Soft mist that keeps the navy copy readable at every crop of the sky. */
+.cosmic-hero-copy::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -18px -22px 28px -24px;
+  border-radius: 50%/40%;
+  background: rgba(236, 237, 252, 0.78);
+  filter: blur(30px);
+  pointer-events: none;
+}
+
+.cosmic-hero h1 {
+  margin-bottom: 18px;
+  color: var(--hero-ink);
+  font-family: var(--font-body);
+  font-size: clamp(2.2rem, 4.4vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+}
+
+.cosmic-hero h1 span,
+.cosmic-intro span {
+  display: block;
+}
+
+.cosmic-intro {
+  margin-bottom: 24px;
+  color: var(--hero-ink);
+  font-size: clamp(1rem, 1.35vw, 1.15rem);
+  line-height: 1.45;
+}
+
+.cosmic-class-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cosmic-class-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 4px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: #171c33;
+  color: #f4f5ff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    filter 0.2s ease;
+}
+
+/* Keeps a 44px touch target around the slimmer pill. */
+.cosmic-class-chip::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+.cosmic-class-chip:first-child {
+  border-color: #ffd877;
+  background: #ffd877;
+  color: #151c3f;
+}
+
+.cosmic-class-chip:hover {
+  color: #f4f5ff;
+  filter: brightness(1.3);
+  transform: translateY(-2px);
+}
+
+.cosmic-class-chip:first-child:hover {
+  color: #151c3f;
+  filter: brightness(1.06);
+}
+
+.cosmic-hero :focus-visible {
+  outline-color: #ffc845;
+  box-shadow: 0 0 0 6px #151c3f;
+}
+
+.cosmic-subject-section {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 0 56px;
+  background: var(--home-paper);
+  color: var(--home-ink);
+  scroll-margin-top: var(--header-h);
+}
+
+.cosmic-subject-section > .container {
+  position: relative;
+}
+
+.cosmic-section-title {
+  margin: 0 0 18px;
+  color: var(--home-ink);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 2.6vw, 2.2rem);
+  letter-spacing: -0.01em;
+}
+
+/* Segmented class switcher: a single light bar with dividing tabs. */
+.cosmic-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0 0 22px;
+  padding: 5px;
+  border-radius: var(--radius-m);
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(27, 37, 89, 0.12);
+  max-width: 560px;
+}
+
+.cosmic-tabs button {
+  flex: 1 1 auto;
+  min-height: 42px;
+  padding: 8px 18px;
+  border: 0;
+  border-right: 1px solid #d7ddf0;
+  border-radius: var(--radius-m);
+  background: transparent;
+  color: #4a5578;
+  font-weight: 600;
+  font-size: 1rem;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.cosmic-tabs button:last-child {
+  border-right: 0;
+}
+
+.cosmic-tabs button:hover {
+  color: var(--home-ink);
+  background: #f1f4fc;
+}
+
+.cosmic-tabs button[aria-selected="true"] {
+  background: #1b2559;
+  color: #fff;
+  border-right-color: transparent;
+}
+
+.cosmic-tabs button[aria-selected="true"]:hover {
+  background: #1b2559;
+  color: #fff;
+}
+
+/* Subject cards: 5 per row on desktop, fewer on smaller screens */
+.cosmic-subjects {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  text-align: left;
+}
+
+.cosmic-subject {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 12px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-m);
+  background: var(--c-surface);
+  color: var(--home-ink);
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 2px 10px rgba(27, 37, 89, 0.05);
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.cosmic-subject:hover {
+  color: var(--home-ink);
+  transform: translateY(-4px);
+  border-color: #c9d2ee;
+  box-shadow: 0 12px 26px rgba(27, 37, 89, 0.12);
+}
+
+.cosmic-subject-art {
+  display: grid;
+  place-items: center;
+  height: 92px;
+}
+
+/* Raster 3D icons: drop the badge background, show the image large. */
+.subject-badge--art {
+  width: auto;
+  height: auto;
+  background: none;
+  border-radius: 0;
+}
+
+.subject-badge--art img {
+  display: block;
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+}
+
+.cosmic-trainer-title .subject-badge--art img {
+  width: 56px;
+  height: 56px;
+}
+
+.cosmic-subject-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.cosmic-subject-meta {
+  margin-top: 4px;
+  color: var(--home-muted);
+  font-size: 0.9rem;
+}
+
+.cosmic-class-link,
+.cosmic-for-all,
+.cosmic-trainers-link {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.cosmic-class-link a,
+.cosmic-for-all a,
+.cosmic-trainer a:not(.cosmic-trainer-btn),
+.cosmic-trainers-link a {
+  color: #344fc4;
+  font-weight: 800;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.cosmic-class-link a:hover,
+.cosmic-for-all a:hover,
+.cosmic-trainer a:not(.cosmic-trainer-btn):hover,
+.cosmic-trainers-link a:hover {
+  color: #243a9e;
+  text-decoration: underline;
+}
+
+.cosmic-for-all {
+  margin-top: 22px;
+  color: var(--home-muted);
+}
+
+.cosmic-for-all a {
+  margin-left: 5px;
+}
+
+.cosmic-trainers {
+  position: relative;
+  z-index: 1;
+  padding: 8px 0 0;
+  /* Transparent so the footer's nebula image shows through behind "Для всех". */
+  background: transparent;
+  color: var(--home-ink);
+  scroll-margin-top: var(--header-h);
+}
+
+/* Smooth gradient from the dark hero down through the light content to the footer. */
+.cosmic-home {
+  background: var(--home-paper);
+}
+
+.cosmic-trainer-content {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 24px;
+}
+
+.cosmic-trainer-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.cosmic-trainer-head h2 {
+  color: var(--home-ink);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 2.4vw, 2.1rem);
+  letter-spacing: -0.01em;
+}
+
+.cosmic-trainer-head a {
+  color: #344fc4;
+  font-weight: 800;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.cosmic-trainer-head a:hover {
+  color: #243a9e;
+  text-decoration: underline;
+}
+
+.cosmic-trainer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.cosmic-trainer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-m);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-hover);
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.cosmic-trainer:hover {
+  transform: translateY(-3px);
+  border-color: #c9d2ee;
+  box-shadow: 0 14px 30px rgba(27, 37, 89, 0.12);
+}
+
+.cosmic-trainer h3 {
+  margin: 0 0 6px;
+  color: var(--home-ink);
+  font-size: 1.22rem;
+  font-weight: 700;
+}
+
+.cosmic-trainer > p {
+  margin: 0 0 14px;
+  color: var(--home-muted);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.cosmic-trainer .mini-demo {
+  margin-bottom: 16px;
+  padding: 16px 14px 12px;
+  background: #f5f6fa;
+  border-radius: var(--radius-m);
+  color: #1b2559;
+  gap: 10px;
+}
+
+.cosmic-trainer .mini-demo-q {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.cosmic-trainer .mini-demo-options {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: center;
+  width: 100%;
+  gap: 8px;
+}
+
+.cosmic-trainer .mini-demo-options button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 4px;
+  border: none;
+  border-radius: var(--radius-m);
+  background: #e8eaf2;
+  color: #1b2559;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.cosmic-trainer .mini-demo-options button:hover:not(.is-right):not(.is-wrong) {
+  background: #d6daf0;
+  transform: translateY(-1px);
+}
+
+.cosmic-trainer .mini-demo-options button.is-right {
+  background: #ffc845;
+  color: #1b2559;
+}
+
+.cosmic-trainer .mini-demo-options button.is-wrong {
+  background: #fde8e8;
+  color: #b42318;
+}
+
+.cosmic-trainer .mini-demo-status:empty {
+  display: none;
+}
+
+.cosmic-trainer-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: auto;
+  min-height: 46px;
+  padding: 10px 20px;
+  border-radius: var(--radius-m);
+  background: #ffc845;
+  color: #1b2559;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  box-shadow: 0 3px 0 #d4941e;
+  transition:
+    background-color 0.22s ease,
+    transform 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.cosmic-trainer-btn:hover {
+  background: #ffd166;
+  color: #1b2559;
+  text-decoration: none;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 #d4941e;
+}
+
+/* "Для всех" block: sits on top of the space background layer */
+.cosmic-for-all-block {
+  position: relative;
+  z-index: 1;
+  margin-top: 34px;
+  padding-bottom: 30px;
+}
+
+.cosmic-for-all-block h2 {
+  margin-bottom: 14px;
+  color: var(--home-ink);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 2.4vw, 2.1rem);
+  letter-spacing: -0.01em;
+}
+
+.cosmic-for-all-card {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 20px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: var(--radius-m);
+  background: rgba(244, 246, 255, 0.84);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
+  text-decoration: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+    transform 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.cosmic-for-all-card:hover {
+  transform: translateY(-3px);
+  background: rgba(250, 251, 255, 0.95);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.3);
+}
+
+.cosmic-for-all-card .subject-badge--art img {
+  width: 104px;
+  height: 104px;
+}
+
+.cosmic-for-all-name {
+  display: block;
+  color: var(--home-ink);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.cosmic-for-all-text {
+  display: block;
+  margin-top: 4px;
+  color: var(--home-muted);
+  font-size: 1rem;
+}
+
+/* Footer keeps the cosmic look: the nebula image covers the footer and extends upward
+   behind the "Для всех" block, so one continuous space scene runs into the footer. */
+body:has(.cosmic-home) .site-footer {
+  position: relative;
+  z-index: 0;
+  background: #0d0a2e;
+  color: #e2e4ff;
+}
+
+.site-footer-bg {
+  position: absolute;
+  left: 0;
+  top: -520px;
+  z-index: 0;
+  width: 100%;
+  height: calc(100% + 520px);
+  object-fit: cover;
+  object-position: 50% 58%;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 34%, #000 68%);
+  mask-image: linear-gradient(180deg, transparent 0%, transparent 34%, #000 68%);
+}
+
+body:has(.cosmic-home) .site-footer-inner {
+  position: relative;
+  z-index: 1;
+}
+
+[data-theme="dark"] .cosmic-trainer .mini-demo {
+  background: #1e2a5e;
+  color: #eef1ff;
+}
+
+[data-theme="dark"] .cosmic-trainer .mini-demo-options button {
+  background: #2a3875;
+  color: #eef1ff;
+}
+
+[data-theme="dark"] .cosmic-trainer .mini-demo-options button:hover:not(.is-right):not(.is-wrong) {
+  background: #3a4a90;
+}
+
+@media (min-width: 761px) and (max-width: 1024px) {
+  .cosmic-subjects {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .cosmic-puff {
+    display: none;
+  }
+
+  /* Mobile keeps only the sky background; mascot and rocket are hidden. */
+  .cosmic-hero-art {
+    display: none;
+  }
+
+  .cosmic-hero-inner {
+    display: block;
+    min-height: clamp(300px, 65vw, 460px);
+    /* top padding must clear the sticky header + leave breathing room */
+    padding-block: calc(var(--header-h) + clamp(8px, 2.5vw, 20px)) clamp(34px, 11vw, 64px);
+  }
+
+  .cosmic-hero-copy::before {
+    inset: -24px -16px 24px -16px;
+    width: auto;
+    border-radius: 48px;
+    background: rgba(236, 237, 252, 0.62);
+    filter: blur(22px);
+  }
+
+  .cosmic-intro span {
+    display: inline;
+  }
+
+  .cosmic-hero h1 {
+    margin-bottom: 8px;
+    font-size: clamp(1.3rem, 5.4vw, 2.2rem);
+  }
+
+  .cosmic-intro {
+    margin-bottom: 14px;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .cosmic-class-chips {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .cosmic-class-chip {
+    min-height: 36px;
+    padding: 4px 12px;
+    font-size: 0.82rem;
+  }
+
+  .cosmic-subject-section {
+    padding-top: 24px;
+    padding-bottom: 38px;
+  }
+
+  .cosmic-tabs {
+    max-width: none;
+  }
+
+  .cosmic-tabs button {
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 0.86rem;
+  }
+
+  .cosmic-subjects {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .cosmic-subject {
+    gap: 6px;
+    padding: 10px 4px 8px;
+  }
+
+  .cosmic-trainer-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .cosmic-trainer {
+    padding: 16px;
+  }
+
+  .cosmic-trainer h3 {
+    font-size: 1.1rem;
+  }
+
+  .cosmic-trainer > p {
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .cosmic-trainer .mini-demo {
+    padding: 14px 12px 10px;
+    justify-items: stretch;
+  }
+
+  .cosmic-trainer .mini-demo-q {
+    font-size: 1.2rem;
+  }
+
+  .cosmic-trainer .mini-demo-options {
+    gap: 8px;
+  }
+
+  .cosmic-trainer .mini-demo-options button {
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: 0.82rem;
+  }
+
+  .cosmic-for-all-card {
+    gap: 14px;
+    padding: 14px 16px;
+  }
+
+  .cosmic-for-all-card .subject-badge--art img {
+    width: 84px;
+    height: 84px;
+  }
+
+  body:has(.cosmic-home) .site-footer-inner {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  body:has(.cosmic-home) .footer-links {
+    gap: 8px 12px;
+    font-size: 0.78rem;
+  }
+}
+
+/* Narrow phones and small tablets: subject cards go 2 per row. */
+@media (max-width: 560px) {
+  .cosmic-subjects {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .cosmic-subject-art {
+    height: 56px;
+  }
+
+  .cosmic-subject-art img,
+  .cosmic-subject .subject-badge--art img {
+    width: 52px;
+    height: 52px;
+  }
+
+  .cosmic-subject-name {
+    font-size: 0.8rem;
+  }
+}
+
+/* Logo, three links and the theme button stop fitting on one row: the links drop below. */
+@media (max-width: 374px) {
+  body:has(.cosmic-home) .site-header-inner {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 0;
+  }
+
+  body:has(.cosmic-home) .site-nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    margin: 0;
+  }
+
+  body:has(.cosmic-home) .nav-link {
+    font-size: 0.8rem;
+  }
+
+  .cosmic-class-chips {
+    gap: 4px;
+  }
+
+  .cosmic-class-chip {
+    padding-inline: 8px;
+  }
+}

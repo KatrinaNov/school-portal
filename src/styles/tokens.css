@@ -37,8 +37,8 @@
   --subj-game: #5c6b2e;
   --subj-game-soft: #eef2dc;
 
-  --font-display: "Unbounded", "Trebuchet MS", sans-serif;
-  --font-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
 
   --radius-s: 10px;
   --radius-m: 16px;

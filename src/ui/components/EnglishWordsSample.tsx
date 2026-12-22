@@ -1,73 +1,92 @@
 import { useEffect, useRef, useState } from "react";
 
-type Sample = { ru: string; en: string };
-
-const WORDS: Sample[] = [
-  { ru: "борода", en: "beard" },
-  { ru: "веснушка", en: "freckle" },
-  { ru: "красивый", en: "good-looking" },
-  { ru: "дружелюбный", en: "friendly" },
-  { ru: "бровь", en: "eyebrow" },
-  { ru: "пожилой", en: "elderly" },
+// Words from grade-7 trainer data, short Russian translations so pills fit on one row.
+const WORD_PAIRS: Array<{ en: string; ru: string }> = [
+  { en: "bald", ru: "лысый" },
+  { en: "beard", ru: "борода" },
+  { en: "beauty", ru: "красота" },
+  { en: "fringe", ru: "чёлка" },
+  { en: "pale", ru: "бледный" },
+  { en: "skin", ru: "кожа" },
+  { en: "eyebrow", ru: "бровь" },
+  { en: "lip", ru: "губа" },
+  { en: "fair", ru: "светлый" },
+  { en: "elderly", ru: "пожилой" },
+  { en: "moustache", ru: "усы" },
+  { en: "wrinkle", ru: "морщина" },
 ];
 
-function normalize(value: string): string {
-  return value.trim().toLowerCase();
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 }
 
-/** One live English-word example for the home page trainer card. */
+/**
+ * Build one question round. The initial round (random = false) must be deterministic so
+ * the server-rendered markup and the first client render match exactly (no hydration mismatch).
+ */
+function makeRound(pairIndex: number, random = true) {
+  const pair = WORD_PAIRS[pairIndex % WORD_PAIRS.length];
+  const pool = WORD_PAIRS.filter((p) => p.ru !== pair.ru);
+  const others = (random ? shuffle(pool) : pool).slice(0, 2);
+  const options = random ? shuffle([pair.ru, ...others.map((p) => p.ru)]) : [pair.ru, ...others.map((p) => p.ru)];
+  return { en: pair.en, correct: pair.ru, options };
+}
+
 export function EnglishWordsSample() {
-  const [index, setIndex] = useState(0);
-  const [value, setValue] = useState("");
-  const [status, setStatus] = useState<{ kind: "ok" | "bad"; text: string } | null>(null);
+  const [pairIndex, setPairIndex] = useState(0);
+  const [round, setRound] = useState(() => makeRound(0, false));
+  // Show a solved example on load (matches the mockup); first click turns it into a real attempt.
+  const [picked, setPicked] = useState<string | null>(round.correct);
+  const [interacted, setInteracted] = useState(false);
   const timer = useRef<number>(0);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const sample = WORDS[index];
-
-  const check = () => {
-    if (status || value.trim() === "") return;
-    if (normalize(value) === normalize(sample.en)) {
-      setStatus({ kind: "ok", text: "Верно!" });
+  const pick = (value: string) => {
+    if (interacted && picked === round.correct) return; // solved, waiting for the next word
+    setInteracted(true);
+    setPicked(value);
+    if (value === round.correct) {
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => {
-        setIndex((i) => (i + 1) % WORDS.length);
-        setValue("");
-        setStatus(null);
+        const nextIndex = pairIndex + 1;
+        setPairIndex(nextIndex);
+        setRound(makeRound(nextIndex));
+        setPicked(null);
       }, 900);
-    } else {
-      setStatus({ kind: "bad", text: "Попробуй ещё" });
     }
   };
 
+  const showStatus = interacted && picked !== null;
+
   return (
-    <div className="mini-demo mini-demo--word" role="group" aria-label="Пример из тренажёра">
-      <span className="mini-demo-q mini-demo-q--word">{sample.ru}</span>
-      <form
-        className="mini-demo-input"
-        onSubmit={(e) => {
-          e.preventDefault();
-          check();
-        }}
+    <div className="mini-demo" role="group" aria-label="Пример из тренажёра">
+      <span className="mini-demo-q mini-demo-q--word">{round.en} — ?</span>
+      <div className="mini-demo-options">
+        {round.options.map((option) => (
+          <button
+            key={option}
+            type="button"
+            className={
+              picked === option ? (option === round.correct ? "is-right" : "is-wrong") : undefined
+            }
+            onClick={() => pick(option)}
+          >
+            {option}
+          </button>
+        ))}
+      </div>
+      <p
+        className="mini-demo-status"
+        data-kind={showStatus ? (picked === round.correct ? "ok" : "bad") : undefined}
+        aria-live="polite"
       >
-        <input
-          type="text"
-          value={value}
-          aria-label="Перевод на английский"
-          autoComplete="off"
-          autoCapitalize="off"
-          autoCorrect="off"
-          spellCheck={false}
-          disabled={status?.kind === "ok"}
-          onChange={(e) => setValue(e.target.value)}
-        />
-        <button type="submit" disabled={status?.kind === "ok" || value.trim() === ""}>
-          Проверить
-        </button>
-      </form>
-      <p className="mini-demo-status" data-kind={status?.kind} aria-live="polite">
-        {status?.text ?? ""}
+        {showStatus ? (picked === round.correct ? "Верно!" : "Попробуй ещё") : ""}
       </p>
     </div>
   );
