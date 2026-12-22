@@ -1,5 +1,7 @@
 export type StopMode = "never" | "on_error" | "always";
 
+export type ProblemKind = "multiply" | "divide";
+
 export type TrainerSettings = {
   showKeyboard: boolean;
   stopMode: StopMode;
@@ -9,16 +11,23 @@ export type TrainerSettings = {
   questionTimeMs: number | null;
   /** Empty = full table 1..10. Otherwise problem must include at least one of these factors. */
   factors: number[];
+  /** Mix division examples in with multiplication. */
+  division: boolean;
+  /** Only division examples (overrides `division`). */
+  divisionOnly: boolean;
 };
 
 export type MultiplicationProblem = {
   a: number;
   b: number;
+  /** multiply: a × b; divide: (a·b) ÷ a. */
+  kind: ProblemKind;
 };
 
 export type TrainerError = {
   a: number;
   b: number;
+  kind: ProblemKind;
   given: string;
   correct: number;
 };
@@ -64,6 +73,8 @@ export const DEFAULT_TRAINER_SETTINGS: TrainerSettings = {
   durationMs: 60_000,
   questionTimeMs: 8_000,
   factors: [],
+  division: false,
+  divisionOnly: false,
 };
 
 export const RECORD_STORAGE_KEY = "trainer:multiplication:record";
@@ -75,11 +86,21 @@ const POINTS_PER_CORRECT = 10;
 const ERROR_REPLAY_CHANCE = 0.4;
 
 export function problemKey(p: MultiplicationProblem): string {
-  return `${p.a}x${p.b}`;
+  return `${p.kind === "divide" ? "d" : "m"}:${p.a}x${p.b}`;
 }
 
 export function correctAnswer(p: MultiplicationProblem): number {
-  return p.a * p.b;
+  return p.kind === "divide" ? p.b : p.a * p.b;
+}
+
+/** Human-readable prompt, e.g. "6 × 7 =" or "42 ÷ 6 =". */
+export function problemPrompt(p: MultiplicationProblem): string {
+  return p.kind === "divide" ? `${p.a * p.b} ÷ ${p.a} =` : `${p.a} × ${p.b} =`;
+}
+
+/** Compact form used in the mistake list, e.g. "6 × 7" or "42 ÷ 6". */
+export function problemLabel(p: { a: number; b: number; kind: ProblemKind }): string {
+  return p.kind === "divide" ? `${p.a * p.b} ÷ ${p.a}` : `${p.a} × ${p.b}`;
 }
 
 export function expectedDigitCount(answer: number): number {
@@ -87,15 +108,15 @@ export function expectedDigitCount(answer: number): number {
 }
 
 export function problemMatchesFactors(
-  problem: MultiplicationProblem,
+  problem: { a: number; b: number },
   factors: number[]
 ): boolean {
   if (!factors.length) return true;
   return factors.includes(problem.a) || factors.includes(problem.b);
 }
 
-function buildProblemPool(factors: number[]): MultiplicationProblem[] {
-  const pool: MultiplicationProblem[] = [];
+function buildProblemPool(factors: number[]): Array<{ a: number; b: number }> {
+  const pool: Array<{ a: number; b: number }> = [];
   for (let a = MIN; a <= MAX; a++) {
     for (let b = MIN; b <= MAX; b++) {
       const problem = { a, b };
@@ -109,11 +130,12 @@ function buildProblemPool(factors: number[]): MultiplicationProblem[] {
 
 export function createRandomProblem(
   exclude?: MultiplicationProblem | null,
-  factors: number[] = []
+  factors: number[] = [],
+  kind: ProblemKind = "multiply"
 ): MultiplicationProblem {
   const pool = buildProblemPool(factors);
   if (pool.length === 0) {
-    return { a: MIN, b: MIN };
+    return { a: MIN, b: MIN, kind };
   }
 
   const candidates =
@@ -121,22 +143,31 @@ export function createRandomProblem(
       ? pool
       : pool.filter((p) => p.a !== exclude.a || p.b !== exclude.b);
   const source = candidates.length > 0 ? candidates : pool;
-  return source[Math.floor(Math.random() * source.length)];
+  const picked = source[Math.floor(Math.random() * source.length)];
+  return { a: picked.a, b: picked.b, kind };
+}
+
+/** Which operation to use for the next example, honouring the division settings. */
+export function pickKind(settings: Pick<TrainerSettings, "division" | "divisionOnly">): ProblemKind {
+  if (settings.divisionOnly) return "divide";
+  if (settings.division && Math.random() < 0.5) return "divide";
+  return "multiply";
 }
 
 export function nextProblem(
   errors: MultiplicationProblem[],
   previous: MultiplicationProblem | null,
-  factors: number[] = []
+  factors: number[] = [],
+  settings: Pick<TrainerSettings, "division" | "divisionOnly"> = { division: false, divisionOnly: false }
 ): MultiplicationProblem {
   const matchingErrors = errors.filter((e) => problemMatchesFactors(e, factors));
   if (matchingErrors.length > 0 && Math.random() < ERROR_REPLAY_CHANCE) {
     const pick = matchingErrors[Math.floor(Math.random() * matchingErrors.length)];
-    if (!previous || pick.a !== previous.a || pick.b !== previous.b) {
-      return { a: pick.a, b: pick.b };
+    if (!previous || pick.a !== previous.a || pick.b !== previous.b || pick.kind !== previous.kind) {
+      return { a: pick.a, b: pick.b, kind: pick.kind };
     }
   }
-  return createRandomProblem(previous, factors);
+  return createRandomProblem(previous, factors, pickKind(settings));
 }
 
 export function shouldAutoCheck(input: string, answer: number): boolean {
@@ -168,8 +199,8 @@ export function upsertError(
   given: string
 ): TrainerError[] {
   const correct = correctAnswer(problem);
-  const without = list.filter((e) => !(e.a === problem.a && e.b === problem.b));
-  return [...without, { a: problem.a, b: problem.b, given, correct }];
+  const without = list.filter((e) => !(e.a === problem.a && e.b === problem.b && e.kind === problem.kind));
+  return [...without, { a: problem.a, b: problem.b, kind: problem.kind, given, correct }];
 }
 
 /** Active replay queue: drop a problem only after it is answered correctly. */
@@ -177,15 +208,15 @@ export function upsertRetry(
   list: MultiplicationProblem[],
   problem: MultiplicationProblem
 ): MultiplicationProblem[] {
-  const without = list.filter((e) => !(e.a === problem.a && e.b === problem.b));
-  return [...without, { a: problem.a, b: problem.b }];
+  const without = list.filter((e) => !(e.a === problem.a && e.b === problem.b && e.kind === problem.kind));
+  return [...without, { a: problem.a, b: problem.b, kind: problem.kind }];
 }
 
 export function removeRetry(
   list: MultiplicationProblem[],
   problem: MultiplicationProblem
 ): MultiplicationProblem[] {
-  return list.filter((e) => !(e.a === problem.a && e.b === problem.b));
+  return list.filter((e) => !(e.a === problem.a && e.b === problem.b && e.kind === problem.kind));
 }
 
 export function loadRecord(): number {

@@ -186,10 +186,18 @@
 
 .trainer-card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 180px;
+  align-items: stretch;
   gap: var(--space-5);
   padding: var(--space-5);
+}
+
+.trainer-card > div:first-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-2);
 }
 
 .trainer-card h3 {
@@ -199,6 +207,7 @@
 
 .trainer-card p {
   color: var(--c-ink-2);
+  line-height: 1.35;
 }
 
 .trainer-card--soon {
@@ -208,8 +217,9 @@
 .mini-demo {
   display: grid;
   justify-items: center;
+  align-content: center;
   gap: var(--space-2);
-  min-width: 170px;
+  width: 100%;
   padding: var(--space-4);
   border-radius: var(--radius-m);
   background: var(--c-surface-2);
@@ -219,6 +229,11 @@
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 1.5rem;
+  text-align: center;
+}
+
+.mini-demo-q--word {
+  font-size: 1.25rem;
 }
 
 .mini-demo-options {
@@ -237,6 +252,49 @@
 
 .mini-demo-options button:hover {
   border-color: var(--c-primary);
+}
+
+.mini-demo-input {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.mini-demo-input input {
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--c-line-strong);
+  border-radius: var(--radius-s);
+  background: var(--c-surface);
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+}
+
+.mini-demo-input input:focus-visible {
+  border-color: var(--c-primary);
+  outline: none;
+}
+
+.mini-demo-input button {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--c-line-strong);
+  border-radius: var(--radius-s);
+  background: var(--c-surface);
+  font-weight: 800;
+}
+
+.mini-demo-input button:hover:not(:disabled) {
+  border-color: var(--c-primary);
+}
+
+.mini-demo-input button:disabled {
+  opacity: 0.5;
 }
 
 .mini-demo-status {
@@ -260,6 +318,7 @@
   }
 
   .mini-demo {
+    width: auto;
     justify-self: stretch;
   }
 }

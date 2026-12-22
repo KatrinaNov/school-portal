@@ -8,6 +8,7 @@ import { Kometka } from "../components/Kometka";
 import { Orbit, Sparkles, Stardust } from "../components/Sky";
 import { SubjectCard } from "../components/SubjectCard";
 import { MultiplicationSample } from "../components/MultiplicationSample";
+import { EnglishWordsSample } from "../components/EnglishWordsSample";
 import { Seo } from "../seo/Seo";
 
 const forAll = GROUPS.find((g) => g.kind === "collection")!;
@@ -166,7 +167,7 @@ export function Component() {
             </div>
             {otherTrainers.map((t) =>
               t.status === "ready" ? (
-                <div key={t.id} className="card trainer-card trainer-card--plain">
+                <div key={t.id} className="card trainer-card">
                   <div>
                     <h3>{t.name}</h3>
                     <p>{t.description}</p>
@@ -174,6 +175,7 @@ export function Component() {
                       Открыть тренажёр
                     </Link>
                   </div>
+                  {t.id === "english-words" ? <EnglishWordsSample /> : null}
                 </div>
               ) : (
                 <div key={t.id} className="card card--muted trainer-card trainer-card--soon">

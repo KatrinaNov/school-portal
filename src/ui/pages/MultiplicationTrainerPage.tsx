@@ -17,6 +17,8 @@ import {
   correctAnswer,
   loadRecord,
   nextProblem,
+  problemLabel,
+  problemPrompt,
   removeRetry,
   saveRecord,
   shouldAutoCheck,
@@ -98,7 +100,7 @@ function CheatSheet() {
 export function Component() {
   const [settings, setSettings] = useState<TrainerSettings>(DEFAULT_TRAINER_SETTINGS);
   const [phase, setPhase] = useState<Phase>("setup");
-  const [problem, setProblem] = useState<MultiplicationProblem>(() => nextProblem([], null));
+  const [problem, setProblem] = useState<MultiplicationProblem>(() => nextProblem([], null, [], DEFAULT_TRAINER_SETTINGS));
   const [input, setInput] = useState("");
   const [score, setScore] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
@@ -152,7 +154,8 @@ export function Component() {
     const next = nextProblem(
       retryQueueRef.current,
       problemRef.current,
-      settingsRef.current.factors
+      settingsRef.current.factors,
+      settingsRef.current
     );
     setProblem(next);
     setInput("");
@@ -307,13 +310,13 @@ export function Component() {
     setFeedback(null);
     setLastPauseReason(null);
     setInput("");
-    const first = nextProblem([], null, settings.factors);
+    const first = nextProblem([], null, settings.factors, settings);
     setProblem(first);
     setSessionLeftMs(settings.durationMs);
     setQuestionLeftMs(settings.questionTimeMs);
     setCountdownValue(3);
     setPhase("countdown");
-  }, [settings.durationMs, settings.questionTimeMs, settings.factors]);
+  }, [settings]);
 
   useEffect(() => {
     if (phase !== "countdown") return;
@@ -425,7 +428,7 @@ export function Component() {
     <div className="container page trainer">
       <Seo
         title="Таблица умножения"
-        description="Тренажёр таблицы умножения: примеры от 1×1 до 10×10 на время, повтор ошибок и ранг за опыт."
+        description="Тренажёр таблицы умножения и деления: примеры от 1×1 до 10×10 на время, повтор ошибок и ранг за опыт."
         path={paths.trainer(trainer)}
         crumbs={crumbs}
       />
@@ -506,6 +509,36 @@ export function Component() {
                 );
               })}
             </div>
+          </fieldset>
+
+          <fieldset className="trainer-fieldset">
+            <legend>Деление</legend>
+            <p className="trainer-hint">
+              Делимое — из таблицы умножения на выбранные числа. Если ничего не выбрано, берётся вся таблица.
+            </p>
+            <label className="trainer-check">
+              <input
+                type="checkbox"
+                checked={settings.divisionOnly || settings.division}
+                disabled={settings.divisionOnly}
+                onChange={(e) => setSettings((s) => ({ ...s, division: e.target.checked }))}
+              />
+              Добавить примеры на деление
+            </label>
+            <label className="trainer-check">
+              <input
+                type="checkbox"
+                checked={settings.divisionOnly}
+                onChange={(e) =>
+                  setSettings((s) => ({
+                    ...s,
+                    divisionOnly: e.target.checked,
+                    division: e.target.checked ? false : s.division,
+                  }))
+                }
+              />
+              Только примеры на деление
+            </label>
           </fieldset>
 
           <fieldset className="trainer-fieldset">
@@ -615,9 +648,7 @@ export function Component() {
           </div>
 
           <div className="trainer-problem">
-            <span>
-              {problem.a} × {problem.b} =
-            </span>
+            <span>{problemPrompt(problem)}</span>
             <span className="trainer-answer">{input || " "}</span>
           </div>
 
@@ -753,9 +784,9 @@ export function Component() {
         ) : (
           <ul className="trainer-error-list">
             {errors.map((e) => (
-              <li key={`${e.a}x${e.b}`}>
+              <li key={`${e.kind}:${e.a}x${e.b}`}>
                 <span>
-                  {e.a} × {e.b} = {e.correct}
+                  {problemLabel(e)} = {e.correct}
                 </span>
                 <span className="trainer-error-given">было: {e.given}</span>
               </li>

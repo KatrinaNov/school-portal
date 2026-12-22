@@ -2,12 +2,20 @@ import { Link } from "react-router-dom";
 import { TRAINERS } from "../../content/catalog";
 import { paths } from "../../content/paths";
 import { Crumbs } from "../components/Crumbs";
+import { EnglishWordsSample } from "../components/EnglishWordsSample";
+import { MultiplicationSample } from "../components/MultiplicationSample";
 import { Seo } from "../seo/Seo";
 
 const crumbs = [
   { name: "Главная", path: paths.home() },
   { name: "Тренажёры", path: paths.trainers() },
 ];
+
+function SampleFor({ id }: { id: string }) {
+  if (id === "multiplication") return <MultiplicationSample />;
+  if (id === "english-words") return <EnglishWordsSample />;
+  return null;
+}
 
 export function Component() {
   return (
@@ -21,24 +29,28 @@ export function Component() {
       <Crumbs items={crumbs} />
       <header className="page-head">
         <h1>Тренажёры</h1>
-        <p className="lead">Короткие тренировки отдельно от тем и тестов. Регистрация не нужна.</p>
+        <p className="lead">Тренируйся, как в игре: короткие заходы, очки и прогресс за каждым верным ответом.</p>
       </header>
-      <div className="grid">
+      <div className="trainer-cards">
         {TRAINERS.map((t) =>
           t.status === "ready" ? (
-            <Link key={t.id} className="card subject-card" to={paths.trainer(t)}>
-              <span>
-                <span className="card-title">{t.name}</span>
-                <span className="card-meta">{t.description}</span>
-              </span>
-            </Link>
+            <div key={t.id} className="card trainer-card">
+              <div>
+                <h3>{t.name}</h3>
+                <p>{t.description}</p>
+                <Link className="btn btn--star" to={paths.trainer(t)}>
+                  Открыть тренажёр
+                </Link>
+              </div>
+              <SampleFor id={t.id} />
+            </div>
           ) : (
-            <div key={t.id} className="card card--muted subject-card">
-              <span>
-                <span className="card-title">{t.name}</span>
-                <span className="card-meta">{t.description}</span>
+            <div key={t.id} className="card card--muted trainer-card trainer-card--soon">
+              <div>
+                <h3>{t.name}</h3>
+                <p>{t.description}</p>
                 <span className="soon">Скоро</span>
-              </span>
+              </div>
             </div>
           )
         )}

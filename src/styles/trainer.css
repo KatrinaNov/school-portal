@@ -511,10 +511,6 @@
   }
 }
 
-.trainer-card--plain {
-  grid-template-columns: 1fr;
-}
-
 .words-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
