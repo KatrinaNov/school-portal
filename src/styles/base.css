@@ -7,6 +7,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: calc(var(--header-h) + 12px);
+  /* Safety net: decorative sky art must never cause a horizontal scrollbar. */
+  overflow-x: hidden;
 }
 
 body {

@@ -152,7 +152,7 @@ function QuizTake({
   const percent = graded ? Math.round((graded.filter((r) => r.ok).length / graded.length) * 100) : 0;
 
   return (
-    <div className="container page">
+    <div className={mode === "take" && questions.length > 0 ? "container page quiz-sheet" : "container page"}>
       <Seo
         title={quiz.title}
         description={description}
@@ -190,6 +190,9 @@ function QuizTake({
       ) : (
         <div className="quiz">
           <div className="quiz-progress">
+            <Link className="quiz-back" to={paths.subject(group, subject)}>
+              К предмету
+            </Link>
             <span>
               {step + 1} из {questions.length}
             </span>
@@ -203,9 +206,11 @@ function QuizTake({
             <p className="quiz-hint">{hint(q)}</p>
             <QuestionBody q={q} answer={current} onChange={(a) => setAnswer(step, a)} />
             <div className="quiz-nav">
-              <button type="button" className="btn btn--secondary" onClick={() => setStep((s) => s - 1)} disabled={step === 0}>
-                Назад
-              </button>
+              {step > 0 ? (
+                <button type="button" className="btn btn--secondary" onClick={() => setStep((s) => s - 1)}>
+                  Назад
+                </button>
+              ) : null}
               {step === questions.length - 1 ? (
                 <button type="button" className="btn" onClick={finish} disabled={!isComplete(q, current)}>
                   Проверить

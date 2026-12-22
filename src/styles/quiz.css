@@ -427,6 +427,28 @@
     max-width: none;
   }
 
+  /* The task must fit without page scroll; only the card scrolls if a question is very tall. */
+  .quiz-sheet .quiz-q-image {
+    max-height: 24vh;
+    margin-bottom: 8px;
+  }
+
+  .quiz-sheet .fill-words {
+    gap: 6px;
+  }
+
+  .quiz-sheet .fill-words .field {
+    width: 120px;
+  }
+
+  .quiz-sheet .match-list {
+    gap: 8px;
+  }
+
+  .quiz-sheet .field {
+    padding: 8px 10px;
+  }
+
   .quiz-sheet .quiz-progress {
     flex: none;
     margin-bottom: 8px;
@@ -440,7 +462,9 @@
   }
 
   .quiz-sheet .quiz-card {
-    flex: none;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
     padding: 12px;
   }
 

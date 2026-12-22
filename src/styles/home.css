@@ -1,6 +1,15 @@
 .hero {
   position: relative;
-  padding-block: var(--space-6) var(--space-5);
+  overflow: hidden;
+  padding-block: var(--space-8) var(--space-7);
+}
+
+/* Hero sits on its own soft tint so it reads as a separate block from the sections below. */
+.hero--tinted {
+  background:
+    radial-gradient(120% 90% at 85% 10%, var(--c-primary-soft), transparent 60%),
+    var(--c-surface);
+  border-bottom: 1px solid var(--c-line);
 }
 
 .hero-dust {
@@ -155,6 +164,103 @@
   }
 }
 
+/* Home sections as full-bleed bands with alternating tint */
+.home-bands {
+  display: block;
+}
+
+.home-band {
+  position: relative;
+  overflow: hidden;
+  padding-block: var(--space-7);
+  background: var(--c-bg);
+}
+
+.home-band--tint {
+  background: var(--c-surface-2);
+}
+
+/* Stardust in the section background, mirroring the hero. */
+.band-dust {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(560px, 72%);
+  opacity: 0.55;
+}
+
+.band-dust--flip {
+  right: auto;
+  left: 0;
+  top: 0;
+  bottom: auto;
+  transform: scaleX(-1);
+}
+
+/* Decorative sky art per section, kept behind the content. */
+.band-art {
+  position: absolute;
+  z-index: 0;
+  opacity: 0.5;
+}
+
+.band-art--left {
+  left: 0;
+  bottom: 0;
+  width: min(360px, 60%);
+}
+
+.band-art--right {
+  right: 0;
+  top: 0;
+  width: min(320px, 55%);
+}
+
+.home-band > .container {
+  position: relative;
+  z-index: 1;
+}
+
+/* Accented section headers */
+.section-head-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.section-head-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: var(--radius-s);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.section-head-icon[data-tone="primary"] {
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+}
+
+.section-head-icon[data-tone="star"] {
+  background: var(--c-star);
+  color: var(--c-on-star);
+}
+
+.section-head-icon[data-tone="game"] {
+  background: var(--subj-game-soft);
+  color: var(--subj-game);
+}
+
+.section-head-side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 /* Subjects by class: tabs */
 .tabs-list {
   display: flex;
@@ -195,9 +301,14 @@
 .trainer-card > div:first-child {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  align-self: stretch;
   align-items: flex-start;
   gap: var(--space-2);
+}
+
+/* Push the action button to the bottom so buttons line up across cards. */
+.trainer-card > div:first-child .btn {
+  margin-top: auto;
 }
 
 .trainer-card h3 {

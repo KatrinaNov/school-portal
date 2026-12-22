@@ -1,11 +1,11 @@
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Link, useLoaderData } from "react-router-dom";
 import { CLASS_GROUPS, GROUPS, TRAINERS, groupHasContent } from "../../content/catalog";
 import { summaryKey, type SummariesData } from "../../content/pageData";
 import { paths } from "../../content/paths";
 import { SITE, absoluteUrl } from "../../core/site";
 import { Kometka } from "../components/Kometka";
-import { Orbit, Sparkles, Stardust } from "../components/Sky";
+import { Constellation, Orbit, PlanetArt, Sparkles, Stardust } from "../components/Sky";
 import { SubjectCard } from "../components/SubjectCard";
 import { MultiplicationSample } from "../components/MultiplicationSample";
 import { EnglishWordsSample } from "../components/EnglishWordsSample";
@@ -108,7 +108,7 @@ export function Component() {
         ]}
       />
 
-      <section className="hero">
+      <section className="hero hero--tinted">
         <Stardust className="hero-dust" />
         <div className="container hero-inner">
           <div>
@@ -141,67 +141,100 @@ export function Component() {
         </div>
       </section>
 
-      <div className="container page page--after-hero">
-        <section className="section" aria-labelledby="subjects-title">
-          <div className="section-head">
-            <h2 id="subjects-title">Предметы по классам</h2>
+      <div className="home-bands">
+        <section className="home-band home-band--tint" aria-labelledby="subjects-title">
+          <Stardust className="band-dust" />
+          <Constellation className="band-art band-art--left sky-draw" />
+          <div className="container">
+            <SectionHead id="subjects-title" glyph="▦" tone="primary" title="Предметы по классам" />
+            <SubjectTabs summaries={summaries} />
           </div>
-          <SubjectTabs summaries={summaries} />
         </section>
 
-        <section className="section" aria-labelledby="trainers-title">
-          <div className="section-head">
-            <h2 id="trainers-title">Тренажёры</h2>
-            <Link to={paths.trainers()}>Все тренажёры</Link>
-          </div>
-          <div className="trainer-cards">
-            <div className="card trainer-card">
-              <div>
-                <h3>{multiplication.name}</h3>
-                <p>{multiplication.description}</p>
-                <Link className="btn btn--star" to={paths.trainer(multiplication)}>
-                  Тренировать умножение
-                </Link>
+        <section className="home-band" aria-labelledby="trainers-title">
+          <Stardust className="band-dust band-dust--flip" />
+          <Orbit className="band-art band-art--right hero-orbit" />
+          <div className="container">
+            <SectionHead id="trainers-title" glyph="★" tone="star" title="Тренажёры">
+              <Link to={paths.trainers()}>Все тренажёры</Link>
+            </SectionHead>
+            <div className="trainer-cards">
+              <div className="card trainer-card">
+                <div>
+                  <h3>{multiplication.name}</h3>
+                  <p>{multiplication.description}</p>
+                  <Link className="btn btn--star" to={paths.trainer(multiplication)}>
+                    Тренировать умножение
+                  </Link>
+                </div>
+                <MultiplicationSample />
               </div>
-              <MultiplicationSample />
+              {otherTrainers.map((t) =>
+                t.status === "ready" ? (
+                  <div key={t.id} className="card trainer-card">
+                    <div>
+                      <h3>{t.name}</h3>
+                      <p>{t.description}</p>
+                      <Link className="btn btn--star" to={paths.trainer(t)}>
+                        Открыть тренажёр
+                      </Link>
+                    </div>
+                    {t.id === "english-words" ? <EnglishWordsSample /> : null}
+                  </div>
+                ) : (
+                  <div key={t.id} className="card card--muted trainer-card trainer-card--soon">
+                    <div>
+                      <h3>{t.name}</h3>
+                      <p>{t.description}</p>
+                      <span className="soon">Скоро</span>
+                    </div>
+                  </div>
+                )
+              )}
             </div>
-            {otherTrainers.map((t) =>
-              t.status === "ready" ? (
-                <div key={t.id} className="card trainer-card">
-                  <div>
-                    <h3>{t.name}</h3>
-                    <p>{t.description}</p>
-                    <Link className="btn btn--star" to={paths.trainer(t)}>
-                      Открыть тренажёр
-                    </Link>
-                  </div>
-                  {t.id === "english-words" ? <EnglishWordsSample /> : null}
-                </div>
-              ) : (
-                <div key={t.id} className="card card--muted trainer-card trainer-card--soon">
-                  <div>
-                    <h3>{t.name}</h3>
-                    <p>{t.description}</p>
-                    <span className="soon">Скоро</span>
-                  </div>
-                </div>
-              )
-            )}
           </div>
         </section>
 
-        <section className="section" aria-labelledby="for-all-title">
-          <div className="section-head">
-            <h2 id="for-all-title">Для всех</h2>
-          </div>
-          <p className="muted">Тесты не по школьной программе, а просто для интереса.</p>
-          <div className="grid">
-            {forAll.subjects.map((s) => (
-              <SubjectCard key={s.id} group={forAll} subject={s} summary={summaries[summaryKey(forAll, s)]} />
-            ))}
+        <section className="home-band home-band--tint" aria-labelledby="for-all-title">
+          <Stardust className="band-dust" />
+          <PlanetArt className="band-art band-art--right" />
+          <div className="container">
+            <SectionHead id="for-all-title" glyph="◆" tone="game" title="Для всех" />
+            <p className="muted">Тесты не по школьной программе, а просто для интереса.</p>
+            <div className="grid">
+              {forAll.subjects.map((s) => (
+                <SubjectCard key={s.id} group={forAll} subject={s} summary={summaries[summaryKey(forAll, s)]} />
+              ))}
+            </div>
           </div>
         </section>
       </div>
     </>
+  );
+}
+
+function SectionHead({
+  id,
+  glyph,
+  tone,
+  title,
+  children,
+}: {
+  id: string;
+  glyph: string;
+  tone: "primary" | "star" | "game";
+  title: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="section-head">
+      <h2 id={id} className="section-head-title">
+        <span className="section-head-icon" data-tone={tone} aria-hidden="true">
+          {glyph}
+        </span>
+        {title}
+      </h2>
+      {children ? <div className="section-head-side">{children}</div> : null}
+    </div>
   );
 }
