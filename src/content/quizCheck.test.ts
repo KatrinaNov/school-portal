@@ -41,7 +41,8 @@ describe("validateAnswer", () => {
 
   test("match accepts the shuffled column when each pair points home", () => {
     const order = matchOrder(match);
-    const selected = order.map((pairIdx) => order.indexOf(pairIdx));
+    // The UI stores selected[left] = display position whose pair index is `left`.
+    const selected = order.map((_, left) => order.indexOf(left));
     expect(validateAnswer(match, { type: "match", selected })).toBe(true);
     expect(validateAnswer(match, { type: "match", selected: [0, 0, 0] })).toBe(false);
   });

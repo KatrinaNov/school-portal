@@ -334,7 +334,7 @@ function QuestionBody({ q, answer, onChange }: { q: QuizQuestion; answer?: Answe
 
   if (q.type === "match") {
     const order = matchOrder(q);
-    const pairs = q.pairs;
+    const pairs: Array<[string, string]> = (q as { pairs?: Array<[string, string]> }).pairs ?? [];
     const selected = answer?.type === "match" ? answer.selected : pairs.map(() => -1);
     return (
       <ol className="match-list">

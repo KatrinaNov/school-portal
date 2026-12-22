@@ -52,7 +52,7 @@ data/
       { "term": "Термин", "definition": "Определение" }
     ],
     "people": [
-      { "name": "Имя", "info": "Краткая информация" }
+      { "name": "Имя", "description": "Краткая информация" }
     ],
     "quizzes": [
       { "title": "Тест по §19", "file": "quiz-19.json" }
@@ -115,7 +115,7 @@ data/
         { "id": "t-1", "term": "Термин", "definition": "Определение", "image": null }
       ],
       "people": [
-        { "id": "h-1", "name": "Имя", "info": "Инфо", "image": null }
+        { "id": "h-1", "name": "Имя", "description": "Инфо", "image": null }
       ],
       "quizzes": [
         { "id": "quiz-19", "title": "Тест по §19", "source": "manual" }

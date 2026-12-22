@@ -23,7 +23,7 @@
 - **sections[]**: title, content, image?.
 - **dates[]**: id?, year, event, image?.
 - **terms[]**: id?, term, definition, image?.
-- **people[]**: id?, name, info, image?.
+- **people[]**: id?, name, description, image?.
 - **paragraph.quizzes[]**: id, title, source? — ссылка на корневой quizzes[].
 - **quizzes[]** (корень): id, title, source?, difficulty?, questions[].
 

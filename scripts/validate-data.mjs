@@ -60,11 +60,26 @@ function validateQuestion(errors, file, baseDir, q, idx, quizId) {
   if (type === "choice") {
     if (!Array.isArray(q.a) || q.a.length < 2) pushErr(errors, file, `${hint}: "a" must be array (>=2)`);
     if (typeof q.c !== "number") pushErr(errors, file, `${hint}: "c" must be number (index)`);
+    else if (Array.isArray(q.a) && (q.c < 0 || q.c >= q.a.length))
+      pushErr(errors, file, `${hint}: "c" (${q.c}) is outside "a" (0..${q.a.length - 1})`);
   } else if (type === "multiple_choice") {
     if (!Array.isArray(q.a) || q.a.length < 2) pushErr(errors, file, `${hint}: "a" must be array (>=2)`);
     if (!Array.isArray(q.c) || q.c.length < 1) pushErr(errors, file, `${hint}: "c" must be array (>=1)`);
+    else if (Array.isArray(q.a)) {
+      for (const idx of q.c) {
+        if (typeof idx !== "number" || idx < 0 || idx >= q.a.length)
+          pushErr(errors, file, `${hint}: "c" entry ${idx} is outside "a" (0..${q.a.length - 1})`);
+      }
+    }
   } else if (type === "match") {
     if (!Array.isArray(q.pairs) || q.pairs.length < 2) pushErr(errors, file, `${hint}: "pairs" must be array (>=2)`);
+    else {
+      for (let pi = 0; pi < q.pairs.length; pi++) {
+        const pair = q.pairs[pi];
+        if (!Array.isArray(pair) || pair.length !== 2 || pair.some((side) => typeof side !== "string" || !side.trim()))
+          pushErr(errors, file, `${hint}: "pairs" #${pi + 1} must be [left, right] strings`);
+      }
+    }
   } else if (type === "fill_words") {
     if (!Array.isArray(q.answers) || q.answers.length < 1) pushErr(errors, file, `${hint}: "answers" must be array (>=1)`);
   } else if (type === "input") {
@@ -113,6 +128,19 @@ function validateContentJson(errors, file, json) {
         }
       }
     }
+
+    for (const person of Array.isArray(p.people) ? p.people : []) {
+      if (!isObject(person)) {
+        pushErr(errors, file, `paragraph "${id || i + 1}": person must be an object`);
+        continue;
+      }
+      if (typeof person.name !== "string" || !person.name.trim())
+        pushErr(errors, file, `paragraph "${id || i + 1}": person missing "name"`);
+      if (person.description != null && typeof person.description !== "string")
+        pushErr(errors, file, `paragraph "${id || i + 1}": person "description" must be a string`);
+      if ("image" in person)
+        ensureMediaExists(errors, file, baseDir, person.image, `paragraph "${id || i + 1}" person "${person.name}"`);
+    }
   }
 
   const quizIds = new Set();
@@ -139,6 +167,16 @@ function validateContentJson(errors, file, json) {
     }
     for (let qi = 0; qi < quiz.questions.length; qi++) {
       validateQuestion(errors, file, baseDir, quiz.questions[qi], qi, quizId);
+    }
+  }
+
+  // Paragraph quiz refs must point at a quiz that actually exists.
+  for (const p of json.paragraphs) {
+    if (!isObject(p) || !Array.isArray(p.quizzes)) continue;
+    for (const q of p.quizzes) {
+      if (isObject(q) && typeof q.id === "string" && !quizIds.has(q.id)) {
+        pushErr(errors, file, `paragraph "${p.id}": quiz ref "${q.id}" not found in root "quizzes"`);
+      }
     }
   }
 }
