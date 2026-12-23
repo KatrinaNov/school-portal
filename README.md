@@ -1,117 +1,78 @@
-# School Portal
+# Созвездие тем
 
-Учебный тестовый портал: параграфы по темам и тесты с разными типами вопросов.
+Статический учебный портал для школьников: темы с конспектами, тесты с проверкой и тренажёры (таблица умножения, английские слова). React 19 + `vite-react-ssg`, контент хранится в JSON, сборка публикуется на GitHub Pages.
 
----
+Живой сайт: https://katrinanov.github.io/school-portal/
 
-## Возможности
+## Требования
 
-- **Классы и предметы** — навигация по классам и предметам из `data.js` (CONFIG).
-- **Параграфы** — темы с разделами, датами, терминами, персонами и изображениями.
-- **Тесты** — типы вопросов:
-  - **choice** — один правильный вариант (текст и/или картинка);
-  - **input** — ввод ответа (один или несколько допустимых);
-  - **multiple_choice** — несколько правильных вариантов;
-  - **match** — сопоставление пар (выбор из списка);
-  - **fill_words** — вставка пропущенных слов (пошаговая проверка).
-- **Изображения** — в вопросе и в вариантах ответа (пути относительно папки предмета).
-- **Свой тест** — выбор параграфов и тип: по тестам параграфов, по датам, по понятиям, по персонам или комбинированный; лимит вопросов, рандомизация (Fisher–Yates).
-- **Режим проверки** — после завершения теста показ правильных/неправильных ответов по типам (в т.ч. match и fill_words).
-- **Адаптивная вёрстка** — мобильные экраны, safe-area, фокус для клавиатуры.
-- **Админ-панель** (отдельная страница, локально) — управление контентом, экспорт/импорт в localStorage.
+- Node.js 20+
+- npm
 
----
-
-## Запуск
-
-Статические файлы: откройте `index.html` в браузере или поднимите любой HTTP-сервер из корня проекта.
+## Команды
 
 ```bash
-# Пример (npx без установки):
-npx serve .
-# или
-npx http-server -p 8080
+npm install                # установка зависимостей
+npm run dev                # dev-сервер: http://localhost:5173/school-portal/
+npm run build              # статическая сборка в dist/ + sitemap.xml
+npm run preview            # локальный предпросмотр собранного dist/
+npm test                   # Jest (legacy quiz-engine) + Vitest (src/**/*.test.ts)
+npm run typecheck          # tsc --noEmit
+npm run lint               # ESLint
+npm run format             # Prettier --write
+npm run format:check       # Prettier --check
+npm run validate:data      # проверка data/*/*/content.json
+npm run unify:data         # нормализация content.json (id, обязательные массивы)
+npm run optimize:images    # пересборка public/media и иконок из design/
+npm run optimize:redesign  # пересборка ассетов главной из design/hero-assets и design/redesign
 ```
 
-Переход по разделам — через hash: `#/`, `#/class/6`, `#/class/6/history`, `#/class/6/history/paragraph/17`, `#/class/6/history/quiz/quiz-19`.
+## Структура
 
----
-
-## Vite (рекомендуемый режим)
-
-Разработка:
-
-```bash
-npm install
-npm run dev
+```
+data/                        контент: data/<group>/<subject>/content.json + media/
+public/                      статика: иконки, media, manifest.webmanifest, robots.txt
+design/                      исходники иллюстраций и мокапов
+scripts/                     сборка sitemap, оптимизация картинок, валидация контента
+src/
+  routes.tsx                 список маршрутов (SSG)
+  content/                   каталог классов/предметов, загрузчики данных, логика тестов
+  core/site.ts               SITE, assetUrl(), absoluteUrl() с учётом base path
+  services/trainers/         логика тренажёров (умножение, английские слова, прогресс)
+  quiz-engine/               legacy-движок тестов (используется только в Jest-тестах)
+  styles/                    токены, общие стили, cosmic.css (главная), trainer.css и др.
+  ui/
+    components/              общие компоненты (SubjectBadge, Kometka, переводы и т.д.)
+    layout/                  Header, Footer, Layout, ThemeToggle, CookieNotice
+    pages/                   страницы (HomePage, GroupPage, SubjectPage, QuizPage…)
+    seo/                     Seo-компонент (title, meta, JSON-LD)
 ```
 
-Сборка (статический деплой):
+## Контент
 
-```bash
-npm run build
-```
+- Классы, предметы, слагы, статусы и тренажёры описаны в `src/content/catalog.ts` (`GROUPS`).
+- Контент предмета лежит в `data/<groupId>/<subjectId>/content.json` (id предмета должен совпадать с именем папки).
+- Схема описана в `docs/data-schema.md`, инструкция по добавлению материалов — в `docs/CONTENT-GUIDE.md`.
+- После правок запускайте `npm run validate:data`.
 
-Результат — папка `dist/`.
+## Ассеты
 
----
+- `npm run optimize:images` — `design/mascot/`, `design/icons/` и др. → `public/media/`, `public/icons/`.
+- `npm run optimize:redesign` — `design/hero-assets/` (фон героя, Кометка, ракета, фон футера) и `design/redesign/` (иконки предметов) → `public/media/redesign/`.
+- `design/combined-mockup.png` — макет главной страницы.
+- В `index.html` пути к иконкам и манифесту используют `%BASE_URL%`, чтобы работать под `/school-portal/`.
 
-## Firebase (Auth + Firestore)
+## Деплой
 
-- Конфиг Firebase: `src/firebase.js`
-- Авторизация/регистрация (Google + email): `src/auth.js`
-- Профиль студента со статистикой: `#/me`
-- Админка: `admin.html` (требует роль admin)
-- Перед миграцией/использованием админки: `npm run unify:data` и `npm run validate:data`
-- Миграция данных из JSON в Firestore: `npm run migrate:firestore`
+Push в `main` запускает workflow `.github/workflows/pages.yml`: `npm ci` → `npm run build` → публикация `dist/` через GitHub Actions. В настройках репозитория источник GitHub Pages должен быть **GitHub Actions** (не ветка), иначе параллельный legacy-деплой может выложить исходники вместо собранного сайта.
 
-Подробно: `docs/FIREBASE.md`.
-
-
-## Формат данных
-
-- **Один файл по предмету:** `data/<класс>/<предмет>/content.json` с полями `version`, `meta`, `paragraphs`, `quizzes` (см. `docs/data-schema.md`, `docs/CONTENT-GUIDE.md`).
-- **Либо отдельно:** `paragraphs.json` + файлы `quiz-*.json` в той же папке.
-- Конфиг классов и предметов — в `assets/js/data.js` (CONFIG). Новый предмет нужно добавить в CONFIG и создать папку в `data/`.
-
----
-
-## Тестирование
-
-```bash
-npm install
-npm test
-npm run test:coverage
-```
-
-Тесты: `assets/js/__tests__/` (Jest). Проверяются движок тестов (нормализация, валидация, shuffle) и генераторы вопросов.
-
----
-
-## Безопасность
-
-- Вывод в HTML — через `escapeHtml()` (защита от XSS).
-- Обработчики — через `addEventListener` и `data-*`, без подстановки кода в разметку.
-- Пути загрузки (getParagraphs, getQuiz) проверяются: запрещены `..` и абсолютные URL (защита от обхода и SSRF).
-- URL изображений: запрещены `javascript:`, неразрешённые `data:` (разрешены только `data:image/...`), пути с `..`.
-
-Подробнее: `docs/SECURITY.md`.
-
----
+Base path берётся из `VITE_SITE_URL` (по умолчанию `https://katrinanov.github.io/school-portal/`). В `index.html` и `src/core/site.ts` не хардкодьте ведущий слэш для ассетов — используйте `assetUrl()` или `%BASE_URL%`.
 
 ## Документация
 
-| Файл | Описание |
-|------|----------|
-| [docs/ROADMAP.md](docs/ROADMAP.md) | План этапов разработки |
-| [docs/CONTENT-GUIDE.md](docs/CONTENT-GUIDE.md) | Как добавлять параграфы и тесты |
-| [docs/data-schema.md](docs/data-schema.md) | Схема content.json и типы вопросов |
-| [docs/SECURITY.md](docs/SECURITY.md) | Безопасность и рекомендации |
-| [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md) | Ревью кода и оптимизации |
-| [docs/FIREBASE.md](docs/FIREBASE.md) | Настройка Firebase, правила, миграция, GitHub Pages |
-
----
-
-## Лицензия
-
-Проект для домашнего использования с перспективой расширения.
+- `DESIGN.md` — визуальный язык, палитра, типографика, форма.
+- `docs/data-schema.md` — схема `content.json`.
+- `docs/CONTENT-GUIDE.md` — как добавлять предметы, темы, тесты и изображения.
+- `docs/SECURITY.md` — модель безопасности статического сайта.
+- `docs/CODE_REVIEW.md` — актуальный обзор кода и известные точки роста.
+- `AGENTS.md` — краткая памятка для агентов/разработчиков.

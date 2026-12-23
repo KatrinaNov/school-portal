@@ -59,18 +59,14 @@ export function Component() {
   const data = useLoaderData() as QuizPageData | null;
   if (!group || !subject || !data) return <NotFound />;
   if (data.quiz.flow === "batch") return <BatchQuiz group={group} subject={subject} data={data} />;
-  return <QuizTake groupId={group.id} subjectId={subject.id} groupSlug={group.slug} subjectSlug={subject.slug} data={data} />;
+  return <QuizTake groupSlug={group.slug} subjectSlug={subject.slug} data={data} />;
 }
 
 function QuizTake({
-  groupId,
-  subjectId,
   groupSlug,
   subjectSlug,
   data,
 }: {
-  groupId: string;
-  subjectId: string;
   groupSlug: string;
   subjectSlug: string;
   data: QuizPageData;

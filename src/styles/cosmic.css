@@ -430,57 +430,22 @@ body:has(.cosmic-home) .site-header .icon-btn:not(.menu-toggle):hover {
   object-fit: contain;
 }
 
-.cosmic-trainer-title .subject-badge--art img {
-  width: 56px;
-  height: 56px;
-}
-
 .cosmic-subject-name {
   font-size: 1.1rem;
   font-weight: 600;
   line-height: 1.25;
 }
 
-.cosmic-subject-meta {
-  margin-top: 4px;
-  color: var(--home-muted);
-  font-size: 0.9rem;
-}
-
-.cosmic-class-link,
-.cosmic-for-all,
-.cosmic-trainers-link {
-  margin: 14px 0 0;
-  text-align: center;
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
-.cosmic-class-link a,
-.cosmic-for-all a,
-.cosmic-trainer a:not(.cosmic-trainer-btn),
-.cosmic-trainers-link a {
+.cosmic-trainer a:not(.cosmic-trainer-btn) {
   color: #344fc4;
   font-weight: 800;
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
-.cosmic-class-link a:hover,
-.cosmic-for-all a:hover,
-.cosmic-trainer a:not(.cosmic-trainer-btn):hover,
-.cosmic-trainers-link a:hover {
+.cosmic-trainer a:not(.cosmic-trainer-btn):hover {
   color: #243a9e;
   text-decoration: underline;
-}
-
-.cosmic-for-all {
-  margin-top: 22px;
-  color: var(--home-muted);
-}
-
-.cosmic-for-all a {
-  margin-left: 5px;
 }
 
 .cosmic-trainers {
@@ -771,10 +736,6 @@ body:has(.cosmic-home) .site-footer-inner {
 }
 
 @media (max-width: 760px) {
-  .cosmic-puff {
-    display: none;
-  }
-
   /* Mobile keeps only the sky background; mascot and rocket are hidden. */
   .cosmic-hero-art {
     display: none;

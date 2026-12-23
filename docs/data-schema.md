@@ -1,44 +1,66 @@
 # Схема данных контента
 
-## Целевой формат: единый `content.json` по предмету (v1)
+Каждый предмет хранит контент в одном файле: **`data/<groupId>/<subjectId>/content.json`**.
+Типы описаны в `src/content/types.ts`, проверка — `npm run validate:data`.
 
-Файл **`data/<classId>/<subjectId>/content.json`** содержит параграфы и тесты в одном месте. Если он есть, загрузчик использует его вместо `paragraphs.json` и отдельных `quiz-*.json`.
-
-### Корень
+## Корень
 
 | Поле | Тип | Обязательное | Описание |
 |------|-----|--------------|----------|
-| `version` | number | да | Версия схемы (1). Для миграций и валидации. |
-| `meta` | object | нет | Метаданные предмета. |
-| `meta.classId` | string | нет | Идентификатор класса. |
-| `meta.subjectId` | string | нет | Идентификатор предмета. |
-| `meta.title` | string | нет | Название предмета. |
-| `meta.updated` | string | нет | Дата обновления (ISO или YYYY-MM-DD). |
-| `paragraphs` | array | да | Массив параграфов. |
-| `quizzes` | array | да | Массив тестов (полные объекты с вопросами). |
+| `version` | number | да | Версия схемы (`1`). |
+| `meta` | object | да | `{ classId, subjectId, title, updated? }`. `classId`/`subjectId` должны совпадать с папками. |
+| `paragraphs` | array | да | Темы (параграфы). |
+| `quizzes` | array | да | Тесты с вопросами. |
 
-### Параграф, разделы, даты, термины, персоны, тесты
+## Темы (`paragraphs[]`)
 
-- **paragraphs[]**: id, title, summary, image?, sections[], dates[], terms[], people[], quizzes[] (ссылки: id, title, source?).
-- **sections[]**: title, content, image?.
-- **dates[]**: id?, year, event, image?.
-- **terms[]**: id?, term, definition, image?.
-- **people[]**: id?, name, description, image?.
-- **paragraph.quizzes[]**: id, title, source? — ссылка на корневой quizzes[].
-- **quizzes[]** (корень): id, title, source?, difficulty?, questions[].
+| Поле | Тип | Описание |
+|------|-----|----------|
+| `id` | string | Идентификатор темы (используется в URL). |
+| `title` | string | Заголовок темы. |
+| `summary` | string? | Короткое описание. |
+| `image` | string \| null | Картинка темы (`media/...`). |
+| `sections[]` | array | Разделы: `{ id?, title?, content?, image? }`. |
+| `dates[]` | array | Даты: `{ id?, year, event, image? }`. |
+| `terms[]` | array | Термины: `{ id, term, definition, image }`. |
+| `people[]` | array | Персоны: `{ id, name, description?, image? }`. |
+| `quizzes[]` | array | Ссылки на тесты: `{ id, title?, source? }` (id из корневого `quizzes[]`). |
 
-### Типы вопросов (questions[])
+## Тесты (`quizzes[]`)
 
-Поддерживаются типы: **choice**, **input**, **multiple_choice**, **match**, **fill_words**. Во всех типах поле **q** — текст вопроса; опционально **image** — путь к картинке (относительно папки предмета).
+| Поле | Тип | Описание |
+|------|-----|----------|
+| `id` | string | Идентификатор теста (URL). |
+| `title` | string | Название. |
+| `source` | string? | Источник (`manual`, `dates`, `terms`, `people`, `combined`…). |
+| `difficulty` | string? | Сложность. |
+| `flow` | `"batch"`? | Пакетный режим: экран из `batchSize` вопросов, затем следующий. |
+| `batchSize` | number? | Размер пачки для `flow: "batch"`. |
+| `questions[]` | array | Вопросы. |
+
+### Типы вопросов
+
+Во всех типах `q` — текст вопроса, опционально `image` — путь относительно папки предмета (`media/foo.jpg`).
 
 | type | Поля | Описание |
 |------|------|----------|
-| **choice** | q, a[], c, image? | Один правильный вариант. **a** — массив строк или объектов `{ text, image? }`. **c** — индекс правильного (0-based). |
-| **input** | q, answer или answers[], image? | Ввод ответа. **answer** (строка) или **answers** (массив допустимых). Проверка без учёта регистра, trim. |
-| **multiple_choice** | q, a[], c[], image? | Несколько правильных. **a** — варианты (строка или `{ text, image? }`). **c** — массив индексов правильных. |
-| **match** | q, pairs[][] | Сопоставление пар. **pairs** — массив пар `[левое, правое]`. Правая колонка перемешивается при показе. |
-| **fill_words** | q, answers[] | Вставка слов по порядку пропусков. **q** — текст с пропусками (обозначаются как ___). **answers** — массив правильных слов (проверка без регистра). |
+| `choice` | `q`, `a[]`, `c`, `image?` | Один правильный вариант. `a` — строки или `{ text }`, `c` — индекс правильного (0-based). |
+| `multiple_choice` | `q`, `a[]`, `c[]`, `image?` | Несколько правильных: `c` — массив индексов. |
+| `match` | `q`, `pairs[][]` | Пары `[левое, правое]`; правая колонка перемешивается при показе. |
+| `fill_words` | `q`, `answers[]` | Вставка слов по порядку пропусков (`___`), проверка без учёта регистра. |
+| `input` | `q`, `answer` | Ввод ответа, проверка без учёта регистра и пробелов по краям. |
 
-Общие опциональные поля вопроса: **hint**, **explanation** (подсказка и объяснение при ошибке).
+## Разметка в текстах
 
-Подробности и примеры — в CONTENT-GUIDE.md и ROADMAP.md, раздел 3.2. Адаптер приводит оба формата (content.json и paragraphs.json + quiz-*.json) к одному виду для приложения.
+В `content` разделов поддерживаются `**жирный**`, `*курсив*` и переносы строк `\n`.
+
+## Изображения
+
+Файлы лежат в `data/<groupId>/<subjectId>/media/`, в JSON указывается относительный путь `media/имя-файла.jpg`.
+При сборке `viteStaticCopy` копирует `data/*/*/media/*` в `dist/data/...`.
+
+## Добавление класса или предмета
+
+1. Добавьте запись в `GROUPS` в `src/content/catalog.ts` (`id`, `slug`, `name`, `icon`, `status`, при необходимости `trainers`, `quizzesOnly`).
+2. Создайте `data/<groupId>/<subjectId>/content.json` (папка и `id` должны совпадать).
+3. Запустите `npm run validate:data` и `npm run build`.

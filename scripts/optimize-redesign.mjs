@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { Buffer } from "node:buffer";
 import sharp from "sharp";
 
 const root = process.cwd();
@@ -232,27 +233,10 @@ async function toWebp(file, out, width, { stripWhiteBg = false, threshold = 244 
 async function main() {
   await fs.mkdir(outDir, { recursive: true });
 
-  // Mascot / decor with transparency
-  await toWebp("kometka.png", "kometka-640.webp", 640);
-  await toWebp("kometka.png", "kometka-320.webp", 320);
-  await toWebp("rocket.png", "rocket-480.webp", 480);
-  await toWebp("rocket.png", "rocket-240.webp", 240);
-
-  // First screen scene: sky, Kometka, rocket and clouds in one image
-  await toWebp("hero-art.jpg", "hero-art.webp", 1280);
-
-  // Full-bleed space background
-  await toWebp("space-bg.png", "space-bg.webp", 1200);
-
-  // Wide nebula band for the footer transition (from design/hero-assets)
-  await sharp(path.join(root, "design", "hero-assets", "space-footer.png"))
-    .resize({ width: 1600 })
-    .webp({ quality: 82 })
-    .toFile(path.join(outDir, "space-footer.webp"));
-
-  // Split hero (from design/hero-assets): wide cloudy sky background plus separate
-  // transparent cutouts of Kometka on the asteroid and the rocket.
   const heroDir = path.join(root, "design", "hero-assets");
+
+  // Split hero: wide cloudy sky background plus separate transparent cutouts
+  // of Kometka on the asteroid and the rocket.
   await sharp(path.join(heroDir, "hero-background-airy-clouds-2560x1200.png"))
     .resize({ width: 1920 })
     .webp({ quality: 80 })
@@ -265,16 +249,13 @@ async function main() {
     .webp({ quality: 86, alphaQuality: 92 })
     .toFile(path.join(outDir, "hero-rocket.webp"));
 
-  // White cloud transition (keep transparency)
-  await toWebp("clouds-gemini.png", "clouds.webp", 1400);
+  // Wide nebula band for the footer transition.
+  await sharp(path.join(heroDir, "space-footer.png"))
+    .resize({ width: 1600 })
+    .webp({ quality: 82 })
+    .toFile(path.join(outDir, "space-footer.webp"));
 
-  // New: soft cloud band for the hero-to-content transition (strip white bg).
-  await toWebp("clouds-transition.jpg", "clouds-band.webp", 1600, {
-    stripWhiteBg: true,
-    threshold: 250,
-  });
-
-  // Subject icons (uniform: strip any white background, transparent)
+  // Subject icons (uniform: strip white background, transparent).
   const icons = ["math", "history", "english", "literature", "belarusian", "minecraft"];
   for (const name of icons) {
     await toWebp(`subject-${name}.png`, `subject-${name}.webp`, 240, { stripWhiteBg: true });

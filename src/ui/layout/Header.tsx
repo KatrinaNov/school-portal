@@ -41,7 +41,8 @@ export function Header() {
         <nav id={navId} className="site-nav" data-open={menuOpen} aria-label="Основное меню">
           <Link
             to={`${paths.home()}#subjects`}
-            className={inClasses ? "nav-link nav-link--active" : "nav-link"}
+            className="nav-link"
+            aria-current={inClasses ? "page" : undefined}
           >
             Предметы
           </Link>

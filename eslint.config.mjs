@@ -28,6 +28,8 @@ export default [
         File: "readonly",
         FileReader: "readonly",
         URL: "readonly",
+        module: "readonly",
+        global: "readonly",
       },
     },
     rules: {
@@ -50,6 +52,8 @@ export default [
         process: "readonly",
         __dirname: "readonly",
         console: "readonly",
+        Buffer: "readonly",
+        URL: "readonly",
       },
     },
     rules: {

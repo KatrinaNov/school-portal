@@ -188,7 +188,7 @@ export function applyCorrect(
   };
 }
 
-export function applyWrong(multiplier: number): { multiplier: number; pointsEarned: number } {
+export function applyWrong(_multiplier: number): { multiplier: number; pointsEarned: number } {
   return { multiplier: 1, pointsEarned: 0 };
 }
 
