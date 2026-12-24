@@ -627,6 +627,20 @@ body:has(.cosmic-home) .site-header .icon-btn:not(.menu-toggle):hover {
   box-shadow: 0 5px 0 #d4941e;
 }
 
+.cosmic-trainer--soon {
+  background: transparent;
+  border-style: dashed;
+}
+
+.cosmic-trainer--soon:hover {
+  transform: none;
+  box-shadow: var(--shadow-hover);
+}
+
+.cosmic-trainer--soon .soon {
+  align-self: flex-start;
+}
+
 /* "Для всех" block: sits on top of the space background layer */
 .cosmic-for-all-block {
   position: relative;

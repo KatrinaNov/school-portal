@@ -29,29 +29,27 @@ export function Component() {
       <Crumbs items={crumbs} />
       <header className="page-head">
         <h1>Тренажёры</h1>
-        <p className="lead">Тренируйся, как в игре: короткие заходы, очки и прогресс за каждым верным ответом.</p>
+        <p className="lead">
+          Тренируйся, как в игре: короткие заходы, очки и прогресс за каждым верным ответом.
+        </p>
       </header>
-      <div className="trainer-cards">
+      <div className="cosmic-trainer-grid">
         {TRAINERS.map((t) =>
           t.status === "ready" ? (
-            <div key={t.id} className="card trainer-card">
-              <div>
-                <h3>{t.name}</h3>
-                <p>{t.description}</p>
-                <Link className="btn btn--star" to={paths.trainer(t)}>
-                  Открыть тренажёр
-                </Link>
-              </div>
+            <article key={t.id} className="cosmic-trainer">
+              <h3>{t.name}</h3>
+              <p>{t.description}</p>
               <SampleFor id={t.id} />
-            </div>
+              <Link className="cosmic-trainer-btn" to={paths.trainer(t)}>
+                Открыть тренажёр
+              </Link>
+            </article>
           ) : (
-            <div key={t.id} className="card card--muted trainer-card trainer-card--soon">
-              <div>
-                <h3>{t.name}</h3>
-                <p>{t.description}</p>
-                <span className="soon">Скоро</span>
-              </div>
-            </div>
+            <article key={t.id} className="cosmic-trainer cosmic-trainer--soon">
+              <h3>{t.name}</h3>
+              <p>{t.description}</p>
+              <span className="soon">Скоро</span>
+            </article>
           )
         )}
       </div>

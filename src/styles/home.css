@@ -1,45 +1,4 @@
-/* Trainers page: wide cards with a live sample. The home page lives in cosmic.css. */
-.trainer-cards {
-  display: grid;
-  gap: var(--space-4);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-}
-
-.trainer-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 180px;
-  align-items: stretch;
-  gap: var(--space-5);
-  padding: var(--space-5);
-}
-
-.trainer-card > div:first-child {
-  display: flex;
-  flex-direction: column;
-  align-self: stretch;
-  align-items: flex-start;
-  gap: var(--space-2);
-}
-
-/* Push the action button to the bottom so buttons line up across cards. */
-.trainer-card > div:first-child .btn {
-  margin-top: auto;
-}
-
-.trainer-card h3 {
-  font-size: 1.25rem;
-  margin-bottom: var(--space-2);
-}
-
-.trainer-card p {
-  color: var(--c-ink-2);
-  line-height: 1.35;
-}
-
-.trainer-card--soon {
-  grid-template-columns: 1fr;
-}
-
+/* Shared live sample inside trainer cards. Trainer cards themselves live in cosmic.css. */
 .mini-demo {
   display: grid;
   justify-items: center;
@@ -96,10 +55,6 @@
 }
 
 @media (max-width: 560px) {
-  .trainer-card {
-    grid-template-columns: 1fr;
-  }
-
   .mini-demo {
     width: auto;
     justify-self: stretch;
